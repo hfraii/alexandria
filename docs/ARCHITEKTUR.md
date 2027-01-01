@@ -56,17 +56,17 @@ saat/            Merkmale und Startkatalog
 | Teil | Gewicht | Grundlage |
 |---|---|---|
 | Situation | 42 | Energie, Stimmung, gewünschte Wirkung, Zeit |
-| Geschmack | 28 | Merkmale mal Stufe, gedämpft summiert |
+| Geschmack | 28 | Eigenschaften mal Stärke, verglichen mit dem Durchschnitt der Bibliothek |
 | Watchlist | 10 | vorgemerkt |
 | Optik | 8 | visuelle Qualität, 1 bis 3 |
 | Mittendrin | 6 | schon angefangen |
 | Verfügbarkeit | 4 | eigener Anbieter |
 
-Abzüge: abgesetzt mit offenen Fäden, kürzlich gezeigt, nur Genres bekannt, Tonspur unbestätigt (nebenbei 12, erschöpft 3). Dazu höchstens 3 Punkte tägliche Abwechslung, am selben Tag stabil. Die Reihenfolge Situation, Geschmack, Watchlist folgt dem Vorschlag in der JSON.
+Abzüge: abgesetzt mit offenen Fäden, schon gezeigt (8 je Tag, höchstens 40, verblasst alle 28 Tage um die Hälfte), nur Genres bekannt, Tonspur unbestätigt (nebenbei 12, erschöpft 3). Dazu höchstens 3 Punkte tägliche Abwechslung, am selben Tag stabil. Die Reihenfolge Situation, Geschmack, Watchlist folgt dem Vorschlag in der JSON.
 
-**3. Auswahl.** Platz eins nach Punkten, Platz zwei mit Abzug für Ähnlichkeit, Platz drei als Seitenweg: nicht auf der Liste, wenig vertraute Merkmale, aber höchstens 22 Punkte hinter dem besten Titel.
+**3. Auswahl.** Platz eins nach Punkten, Platz zwei mit Abzug für Ähnlichkeit, Platz drei als Seitenweg: nicht auf der Liste, anders als die ersten beiden, aber höchstens 22 Punkte hinter dem besten Titel.
 
-**4. Lernen.** Startstufe plus `0,8 * Summe der Belege / (Anzahl + 4)`. Eine Bewertung zählt von −1 bis +1, ein Favorit mindestens 0,9, grundsätzliches Desinteresse −0,6. Nichts davon wird gespeichert, es wird jedes Mal aus den Rückmeldungen berechnet. Löschst du eine Bewertung, ist ihre Wirkung weg.
+**4. Lernen** (`lernen.py`). Note = persönlicher Durchschnitt + Eigenschaften + Zufall, geschätzt mit Bayes’scher linearer Regression. Ausgangspunkt ist das Interview. Alle Eigenschaften werden gemeinsam geschätzt. Ein Favorit ohne Note gilt als 9,5, grundsätzliches Desinteresse als 3, beides ohne Einfluss auf den persönlichen Durchschnitt. Nichts davon wird gespeichert. Löschst du eine Bewertung, ist ihre Wirkung weg. Herkunft der Regler: `docs/EMPFEHLUNG-BERICHT.md`.
 
 ## Sicherheit
 

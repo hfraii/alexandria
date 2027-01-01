@@ -26,3 +26,5 @@
 24. **Kennung eines Fundus-Werks aus der Wikidata-Nummer.** Die ist fest. Titel, Jahr und Art bleiben korrigierbar, und zwei Geräte vergeben dieselbe Kennung.
 25. **Eigenschaften tragen Stärke und Herkunft.** Eine Einschätzung darf nie wie ein Nachweis aussehen.
 26. **Neutrale Eigenschaften verwässern den Geschmack nicht.** Sonst hätte das feinere Vokabular alle Punkte gedrückt.
+27. **Regler der Empfehlung nur nach Messung ändern.** Sie stammen aus Versuchen an echten Lesern mit vorher festgelegtem Plan. Was keinen Nutzen zeigte, kam nicht hinein, auch wenn die Literatur es nahelegt.
+28. **Gewicht der Lage bleibt, bis es Daten gibt.** Es ist eine Annahme, und der Bericht sagt das.

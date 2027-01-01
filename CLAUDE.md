@@ -3,7 +3,7 @@
 Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfläche, Code und Dokumenten: Deutsch. Arbeite nur in diesem Ordner.
 
 ## Zuerst lesen
-`docs/ARCHITEKTUR.md`, `docs/DESIGN.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ABGLEICH.md`, `docs/ANDROID.md`, `docs/PLAN-AUSBAU.md`, `docs/AUDIT.md`, `docs/QUELLEN.md`, `docs/GESCHMACK.md`, `docs/AGORA.md`, `ROADMAP.md`.
+`docs/ARCHITEKTUR.md`, `docs/DESIGN.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ABGLEICH.md`, `docs/ANDROID.md`, `docs/PLAN-AUSBAU.md`, `docs/AUDIT.md`, `docs/QUELLEN.md`, `docs/GESCHMACK.md`, `docs/AGORA.md`, `docs/EMPFEHLUNG-BERICHT.md`, `ROADMAP.md`.
 
 ## Befehle
 - Start: `python starten.py --ohne-browser --daten /tmp/probe` (nie mit `daten/` testen, dort liegen echte Daten)
@@ -37,6 +37,8 @@ Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfl
 16. `fundus.db` enthält nie etwas Persönliches und darf jederzeit verschwinden. Persönliches gehört ins Änderungsbuch.
 17. Herkunft einer Eigenschaft (belegt, Einschätzung, von dir) bleibt überall sichtbar.
 18. Keine Kinonamen, Städte oder Feeds im Repository. Sie stehen in `privat/kinos.json` oder in den Einstellungen.
+
+19. Regler in `empfehlung.py` und `lernen.py` nur nach einem Versuch mit vorher festgelegtem Plan ändern (`forschung/`). `forschung/alt_empfehlung.py` bleibt eingefroren.
 
 ## Fallen
 - SPARQL-Abfragen prüft `tests/test_fundus.py` nur, wenn `rdflib` installiert ist.

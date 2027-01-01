@@ -1,6 +1,9 @@
 """Spielt die Bedienung in PC- und Handygröße durch. Braucht playwright und Chrome, nur für die Entwicklung.
 Aufruf: python werkzeuge/oberflaeche_pruefen.py   (startet einen eigenen Server mit Wegwerfdaten)"""
-import sys, tempfile, threading
+import os, sys, tempfile, threading, time
+from datetime import datetime, timezone
+# Die Startwerte hängen von der Uhrzeit ab (spät abends nur 60 Minuten). Damit die Prüfung immer gleich läuft, ist hier immer Nachmittag
+if hasattr(time, "tzset"): os.environ["TZ"] = f"Etc/GMT{datetime.now(timezone.utc).hour - 14:+d}"; time.tzset()
 from pathlib import Path
 W = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(W))
 from playwright.sync_api import sync_playwright

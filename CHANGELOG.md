@@ -1,5 +1,13 @@
 # Änderungen
 
+## Unveröffentlicht (Zweig `empfehlung`)
+
+- Neues Lernen aus Bewertungen: Der persönliche Maßstab zählt, und Eigenschaften teilen sich den Verdienst
+- Gezeigtes bleibt über Wochen im Gedächtnis, ohne den Geschmack zu ändern
+- Platz 2 und 3 richten sich stärker nach dem Geschmack
+- Versuche, Ergebnisse und Grenzen: `docs/EMPFEHLUNG-BERICHT.md`, nachrechenbar in `forschung/`
+- Oberflächenprüfung hängt nicht mehr von der Uhrzeit ab
+
 ## 0.4.1 (Vorschau, 1. Januar 2027)
 
 - Der große Katalog lädt jetzt. Die Detailabfrage hing auf Wikidatas neuer Maschine fest, und die Kennung enthielt keine Kontaktadresse
