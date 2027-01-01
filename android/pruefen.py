@@ -5,8 +5,8 @@ from pathlib import Path
 PAKET, ZIEL = "app.alexandria.probe", Path("pruefergebnis")
 
 
-def adb(*a, roh=False, muss=True):
-    r = subprocess.run(["adb", *a], capture_output=True, timeout=180)
+def adb(*a, roh=False, muss=True, frist=180):
+    r = subprocess.run(["adb", *a], capture_output=True, timeout=frist)
     if muss and r.returncode: sys.exit(f"adb {' '.join(a)}: {r.stderr.decode(errors='replace')}")
     return r.stdout if roh else r.stdout.decode(errors="replace")
 
@@ -23,7 +23,8 @@ def meldung(log, was):
 def lauf(name):
     adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.alexandria.MainActivity", "--ez", "selbsttest", "true"); ende = time.time() + 240; aus = {}
     while time.time() < ende:
-        log = adb("logcat", "-d", "-v", "raw", "-s", "ALEXANDRIA:*", "AndroidRuntime:E")
+        try: log = adb("logcat", "-d", "-v", "raw", "-s", "ALEXANDRIA:*", "AndroidRuntime:E", frist=25)
+        except subprocess.TimeoutExpired: print("adb antwortet nicht, neuer Versuch"); subprocess.run(["adb", "reconnect"], capture_output=True, timeout=30); time.sleep(3); continue
         if "FATAL EXCEPTION" in log or "Start fehlgeschlagen" in log: sys.exit(log[-6000:])
         for was in ("SELBSTTEST", "OBERFLAECHE"):
             if (m := meldung(log, was)) is not None: aus[was] = m

@@ -18,8 +18,8 @@ export function hof(canvas, quelle, ruhig) {
       licht += (nah - licht) * (1 - Math.exp(-7 * dt));
       zeichnen(); melden();
       // Kommt das Gerät über längere Zeit nicht mit, wird gröber gezeichnet statt geruckelt
-      traege = Math.max(0, traege + (roh > .05 ? 1 : -1));
-      if (traege > 40 && punkte > 600000) { punkte *= .55; traege = 0; groesse(); }
+      traege = Math.max(0, traege + (roh > .2 ? 10 : roh > .05 ? 1 : -1));
+      if (traege > 40) { traege = 0; if (punkte > 600000) { punkte *= .55; groesse(); } else if (roh > .2) { ruhig = true; laufen(); return; } }      // reicht auch das nicht, steht das Bild still
     }
     if (!ruhig) lauf = requestAnimationFrame(tick);
   }
