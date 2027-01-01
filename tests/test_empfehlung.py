@@ -69,7 +69,8 @@ class Empfehlung(Fall):
 
     def test_wiederholung_sinkt(self):
         l = {"energie": "leer", "arten": ["film"], "zeit": 120}; v = E.empfehlen(self.db, l, heute=ABEND)["vorschlaege"][0]; t = self.d.werk(v["werk_id"])["titel"]
-        self.assertEqual(self.punkte(t, **l)["abzug"]["wiederholung"], -E.MUEDE_JE)
+        w = self.lade(t, ABEND)      # fester Abend, sonst kippt es um Mitternacht
+        self.assertEqual(E.bewerten(w, E.lage_pruefen(l), E.geschmack(self.db), self.db.einstellungen(), ABEND)["abzug"]["wiederholung"], -E.MUEDE_JE)
 
     def test_gezeigtes_verblasst_langsam_und_aendert_den_geschmack_nicht(self):
         vorher = E.geschmack(self.db); i = E.empfehlen(self.db, {}, heute=ABEND)["vorschlaege"][0]["werk_id"]
@@ -86,12 +87,12 @@ class Empfehlung(Fall):
         g = E.geschmack(self.db); self.assertLess(sum(m["gelernt"] for m in g.values()) / len(g), .1)
 
     def test_strenge_und_milde_lernen_dasselbe(self):
-        """Gleiche Reihenfolge, anderer Maßstab: 4 bis 7 und 7 bis 10 müssen in dieselbe Richtung zeigen."""
-        ws = E.werke_laden(self.db)[:24]
-        def lerne(plus):
-            for i, w in enumerate(ws): self.d.werk_aendern(w["id"], {"bewertung": 4 + plus + i % 4})
-            return {k: m["gelernt"] for k, m in E.geschmack(self.db).items() if m["belege"] > 3}
-        a, b = lerne(0), lerne(3); self.assertGreater(sum(a[k] * b[k] > 0 or abs(a[k] - b[k]) < .15 for k in a) / len(a), .8)
+        """Gleiche Urteile, anderer Maßstab: Wer 4 bis 7 vergibt, bekommt denselben Geschmack wie jemand mit 7 bis 10."""
+        from alexandria import lernen
+        m = "abcdef"; werke = [{m[i % 6]: 1, m[(i * 5 + i // 6 + 1) % 6]: .75} for i in range(30)]; note = [4 + ("a" in w) * 2 + ("b" not in w) for w in werke]
+        x, y = (lernen.schaetzen(dict.fromkeys(m, 0), [(w, n + plus, True) for w, n in zip(werke, note)]) for plus in (0, 3))
+        for g in (x, y): self.assertEqual((max(g, key=g.get), min(g, key=g.get)), ("a", "b"))
+        self.assertLess(max(abs(x[k] - y[k]) for k in m), .5)
 
     def test_stern_ohne_note_verschiebt_den_massstab_nicht(self):
         from alexandria import lernen
