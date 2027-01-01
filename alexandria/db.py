@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 V1 = """
 CREATE TABLE werk(
@@ -81,6 +81,9 @@ CREATE UNIQUE INDEX aenderung_nr ON aenderung(geraet, nr);
 CREATE TABLE gleich(uid TEXT PRIMARY KEY, ziel TEXT NOT NULL);
 """
 
+# Version 3: Erinnerungen. Kommt nur dazu, ändert nichts Bestehendes
+V3 = "CREATE TABLE termin(uid TEXT PRIMARY KEY, art TEXT NOT NULL, datum TEXT NOT NULL, titel TEXT NOT NULL, text TEXT, werk TEXT, url TEXT, erledigt INTEGER NOT NULL DEFAULT 0)"
+
 
 def _nach_1(v): [v.execute(s) for s in _saetze(V1)]
 
@@ -90,15 +93,20 @@ def _nach_2(v):
     migration.nach_2(v, _saetze(V2))
 
 
+def _nach_3(v): v.execute(V3)
+
+
 def _saetze(text): return [s for s in (x.strip() for x in text.split(";")) if s]
 
 
-MIGRATIONEN = {1: _nach_1, 2: _nach_2}
+MIGRATIONEN = {1: _nach_1, 2: _nach_2, 3: _nach_3}
 
 # Reihenfolge ist wichtig für den Import (Fremdschlüssel)
 TABELLEN_V1 = ["werk", "werk_merkmal", "beleg", "fremd_id", "eintrag", "verlauf", "rueckmeldung", "empfohlen",
                "angebot", "zuordnung", "merkmal", "aussage", "einstellung"]
-TABELLEN = [*TABELLEN_V1, "aenderung", "gleich"]
+TABELLEN_V2 = [*TABELLEN_V1, "aenderung", "gleich"]
+TABELLEN = [*TABELLEN_V2, "termin"]
+TABELLEN_JE = {1: TABELLEN_V1, 2: TABELLEN_V2, 3: TABELLEN}
 # Nie im Export, nie im Abgleich: Zugangsdaten und alles, was genau dieses Gerät beschreibt
 GEHEIM = {"tmdb_schluessel"}
 GERAETEEIGEN = GEHEIM | {"geraet_id", "uhr", "uhr_warnung", "nachgesehen", "handy_zugriff", "quellen_erlaubt", "automatisch_nachsehen", "bewegung"}
@@ -106,7 +114,7 @@ GERAETEEIGEN = GEHEIM | {"geraet_id", "uhr", "uhr_warnung", "nachgesehen", "hand
 VORGABEN = {
     "region": "DE", "tonsprachen": ["de"], "anbieter": [], "quellen_erlaubt": [], "sicherungen_behalten": 14,
     "handy_zugriff": False, "neues_zeigen": True, "letzte_lage": None, "einfuehrung_gesehen": False,
-    "aktualisiert_am": None, "automatisch_nachsehen": False, "uhr_warnung": None, "bewegung": True,
+    "aktualisiert_am": None, "automatisch_nachsehen": False, "uhr_warnung": None, "bewegung": True, "kinos": [],
 }
 
 

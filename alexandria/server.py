@@ -5,7 +5,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from . import sicherung
+from . import sicherung, termine
 from .dienst import Dienst
 from .quellen.basis import QuelleFehler
 from .rueckmeldung import zuruecknehmen
@@ -40,8 +40,19 @@ WEGE = [
     ("POST", r"quellen/suche", lambda d, t, k, s: d.quelle_suchen(k), False),
     ("POST", r"quellen/uebernehmen", lambda d, t, k, s: d.quelle_uebernehmen(k), False),
     ("GET", r"aufgabe", lambda d, t, k, s: d.aufgabe.stand, False),
-    ("POST", r"aufgabe/(ergaenzen|entdecken)", lambda d, t, k, s: d.aufgabe.starten(t[0]), False),
+    ("POST", r"aufgabe/(\w+)", lambda d, t, k, s: d.aufgabe.starten(t[0]), False),
     ("DELETE", r"aufgabe", lambda d, t, k, s: d.aufgabe.anhalten() or d.aufgabe.stand, False),
+    ("GET", r"gefuehl/(\d+)", lambda d, t, k, s: d.gefuehl_auswahl(int(t[0])), False),
+    ("POST", r"gefuehl", lambda d, t, k, s: d.gefuehl(k), False),
+    ("GET", r"fundus", lambda d, t, k, s: d.fundus_stand(), False),
+    ("POST", r"fundus/suche", lambda d, t, k, s: d.fundus_suchen(k), False),
+    ("POST", r"fundus/(Q\d{1,12})", lambda d, t, k, s: d.fundus_aufnehmen(t[0]), False),
+    ("GET", r"agora", lambda d, t, k, s: d.agora(), False),
+    ("GET", r"theater", lambda d, t, k, s: d.theater(), False),
+    ("GET", r"anstehend", lambda d, t, k, s: d.anstehend(), False),
+    ("POST", r"termine", lambda d, t, k, s: termine.anlegen(d.db, k), False),
+    ("PATCH", r"termine/(t[0-9a-f]{32})", lambda d, t, k, s: termine.aendern(d.db, t[0], k), False),
+    ("DELETE", r"termine/(t[0-9a-f]{32})", lambda d, t, k, s: termine.aendern(d.db, t[0], None), False),
     ("GET", r"sicherungen", lambda d, t, k, s: sicherung.liste(d.sicherungen), False),
     ("POST", r"sicherungen", lambda d, t, k, s: {"name": sicherung.sichern(d.db, d.sicherungen).name}, False),
     ("POST", r"sicherungen/([\w.-]+)/zurueck", lambda d, t, k, s: {"vorher": sicherung.zurueck(d.db, d.sicherungen, t[0], bool(k.get("ueberall")))}, True),
@@ -99,6 +110,8 @@ class Anfrage(BaseHTTPRequestHandler):
                 c = SimpleCookie(self.headers.get("Cookie") or "").get("alexandria")
                 if not d.geraet_gueltig(c.value if c else None): return self.fehler(401, "Dieses Gerät ist noch nicht gekoppelt.")
             if pfad.startswith("/cover/"): return self.datei(d.covers, pfad[7:])
+            if methode == "GET" and (m := re.fullmatch(r"/api/termine(?:/(t[0-9a-f]{32}))?\.ics", pfad)):
+                return self.antwort(200, termine.kalender(d.db, m[1]).encode(), "text/calendar; charset=utf-8", Content_Disposition='attachment; filename="Alexandria.ics"')
             for m, muster, f, nur_pc in WEGE:
                 t = muster.match(pfad)
                 if m == methode and t:
@@ -167,4 +180,4 @@ class Verbund:
         try: self.pc.serve_forever()
         finally:
             if self.fern: self.fern.shutdown()
-            self.pc.server_close(); self.dienst.db.schliessen()
+            self.pc.server_close(); self.dienst.schliessen()

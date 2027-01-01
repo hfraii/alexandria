@@ -3,7 +3,7 @@ from __future__ import annotations
 import json, threading
 from datetime import datetime, timedelta
 from pathlib import Path
-from . import buch, quellen
+from . import agora, buch, fundus, quellen, termine, theater
 from .db import Datenbank, jetzt
 from .quellen.basis import QuelleFehler, aus_genres, einfach, sicher_gleich
 
@@ -63,15 +63,20 @@ def cover_setzen(db, werk_id, daten: bytes, endung: str, covers: Path, woher: st
     if alt: (covers / alt).unlink(missing_ok=True)
 
 
+# Aufgabe -> Quellen, von denen mindestens eine freigegeben sein muss. Leer: irgendeine
+BRAUCHT = {"ergaenzen": set(), "entdecken": set(), "fundus_holen": {"wikidata"}, "fundus_auffrischen": {"wikidata"}, "gespraech": {"wikipedia", "anilist", "tmdb"}, "kommendes": {"tvmaze", "anilist", "tmdb"}, "programm": {"kinoprogramm"}}
+
+
 class Aufgabe:
     """Genau eine Hintergrundaufgabe zur Zeit, mit Fortschritt für die Oberfläche."""
-    def __init__(self, db, covers): self.db, self.covers, self.stand, self._s, self._halt = db, covers, {"laeuft": False}, threading.Lock(), threading.Event()
+    def __init__(self, db, covers, fund=None): self.fund = fund; self.db, self.covers, self.stand, self._s, self._halt = db, covers, {"laeuft": False}, threading.Lock(), threading.Event()
 
     def starten(self, was: str) -> dict:
-        if was not in ("ergaenzen", "entdecken"): raise ValueError("Unbekannte Aufgabe")
+        if was not in BRAUCHT: raise ValueError("Unbekannte Aufgabe")
         with self._s:
             if self.stand["laeuft"]: return self.stand
-            if not quellen.erlaubte(self.db): raise QuelleFehler("Es ist noch keine Quelle freigegeben. Das geht in den Einstellungen.")
+            da = {q.schluessel for q in quellen.erlaubte(self.db)}
+            if not da & (BRAUCHT[was] or da): raise QuelleFehler("Dafür ist noch keine Quelle freigegeben. Das geht in den Optionen." if not da else "Dafür fehlt die Freigabe für " + " oder ".join(quellen.ALLE[k].name for k in quellen.ALLE if k in BRAUCHT[was]) + ". Das geht in den Optionen.")
             self._halt.clear()
             self.stand = {"laeuft": True, "was": was, "fertig": 0, "gesamt": 0, "ergebnis": None, "fehler": []}
         threading.Thread(target=self._lauf, args=(was,), daemon=True).start()
@@ -80,7 +85,7 @@ class Aufgabe:
     def anhalten(self): self._halt.set()
 
     def _lauf(self, was):
-        try: self.stand["ergebnis"] = self.ergaenzen() if was == "ergaenzen" else self.entdecken()
+        try: self.stand["ergebnis"] = getattr(self, was)()
         except Exception as f: self.stand["fehler"].append(str(f))
         finally: self.stand["laeuft"] = False
 
@@ -95,23 +100,25 @@ class Aufgabe:
             stand = nachgesehen.get(w["uid"])
             for q in quellen.erlaubte(db, w["art"]):
                 if q.schluessel not in ids: arbeit.append((w, q, None))
-                elif q.schluessel == "tmdb" and (stand or "") < alt: arbeit.append((w, q, ids["tmdb"]))
+                elif q.schluessel == "tmdb" and (stand or "") < alt or not w["cover"] and q.bild_hosts and f"{q.schluessel}:{w['uid']}" not in nachgesehen: arbeit.append((w, q, ids[q.schluessel]))
         self.stand["gesamt"] = len(arbeit)
         for w, q, kennung in arbeit:
             if self._halt.is_set(): break
             if not db.eine("SELECT 1 x FROM werk WHERE id=?", w["id"]): continue      # inzwischen in einer Dublette aufgegangen
             self.stand["fertig"] += 1
             if kaputt.get(q.schluessel, 0) >= 3: continue
+            mit_kennung = False
             try:
                 if not kennung:
                     t = next((t for name in dict.fromkeys(filter(None, (w["titel"], w["original"]))) for t in q.suche(name, w["art"], w["jahr"]) if sicher_gleich(w, t)), None)
                     if not t: unklar += 1; continue
                     kennung = t["kennung"]
-                else: t = None
-                t = (q.details(kennung, w["art"]) if q.schluessel in ("tmdb", "tvmaze") else t) or t
+                else: t, mit_kennung = None, True
+                t = (q.details(kennung, w["art"]) if mit_kennung or q.schluessel in ("tmdb", "tvmaze") else t) or t
                 if t:
                     uebernehmen(db, t, self.covers, w["id"], q); n += 1
                     if q.schluessel == "tmdb": nachgesehen[w["uid"]] = jetzt()[:10]; db.setze("nachgesehen", nachgesehen)
+                if mit_kennung and q.schluessel != "tmdb": nachgesehen[f"{q.schluessel}:{w['uid']}"] = jetzt()[:10]; db.setze("nachgesehen", nachgesehen)
                 kaputt[q.schluessel] = 0
             except QuelleFehler as f:
                 kaputt[q.schluessel] = kaputt.get(q.schluessel, 0) + 1
@@ -142,3 +149,22 @@ class Aufgabe:
             self.stand["fertig"] += 1
         db.setze("aktualisiert_am", jetzt())
         return {"neu": neu}
+
+    # ---------- Ausbau: Fundus, Agora, Kommendes, Theatre ----------
+    def fundus_holen(self, nur_neues=False) -> dict:
+        r = fundus.sammeln(self.fund, quellen.quelle(self.db, "wikidata"), self.stand, self._halt.is_set, nur_neues=nur_neues)
+        return {**r, "fundstuecke": self.fundstuecke() if r["werke"] else 0}
+
+    def fundus_auffrischen(self) -> dict: return self.fundus_holen(nur_neues=True)
+
+    def fundstuecke(self) -> int:
+        """Höchstens 24 zugleich, damit die Bibliothek deine bleibt. Alte, nie angefasste machen Platz."""
+        for w in self.db.alle("SELECT w.uid,w.cover FROM werk w JOIN fremd_id f ON f.werk_id=w.id WHERE w.herkunft='entdeckt' AND f.quelle='wikidata'"):
+            if buch.ist_entdeckung(self.db, w["uid"]):
+                buch.entdeckung_verwerfen(self.db, w["uid"])
+                if w["cover"]: (self.covers / w["cover"]).unlink(missing_ok=True)
+        return fundus.fundstuecke(self.fund, self.db)
+
+    def gespraech(self) -> dict: return agora.holen(self.db, self.fund, quellen.erlaubte(self.db), self.stand, self._halt.is_set)
+    def kommendes(self) -> dict: return termine.kommendes_holen(self.db, self.fund, quellen.erlaubte(self.db), self.stand, self._halt.is_set)
+    def programm(self) -> dict: return theater.holen(self.db, self.fund, quellen.quelle(self.db, "kinoprogramm"), self.stand, self._halt.is_set)

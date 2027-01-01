@@ -5,7 +5,7 @@ from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 from . import buch, db as D, migration
-from .db import Datenbank, GERAETEEIGEN, SCHEMA_VERSION, TABELLEN, TABELLEN_V1, jetzt
+from .db import Datenbank, GERAETEEIGEN, SCHEMA_VERSION, TABELLEN, TABELLEN_JE, jetzt
 
 NAME = re.compile(r"^alexandria_\d{8}-\d{6}(?:-\d+)?_(auto|hand|vorher|migration)\.db$")
 
@@ -133,7 +133,7 @@ def importieren(db: Datenbank, paket: dict, ordner: Path) -> dict:
     if not isinstance(paket, dict) or paket.get("format") != "alexandria-export": raise ValueError("Das ist keine Alexandria-Exportdatei.")
     schema = paket.get("schema")
     if not isinstance(schema, int) or isinstance(schema, bool) or not 0 < schema <= SCHEMA_VERSION: raise ValueError("Der Export stammt aus einer neueren Programmversion.")
-    daten, tabellen = paket.get("daten"), TABELLEN_V1 if schema == 1 else TABELLEN
+    daten, tabellen = paket.get("daten"), TABELLEN_JE.get(schema, TABELLEN)
     if not isinstance(daten, dict) or set(tabellen) - set(daten) or not all(isinstance(daten[t], list) for t in tabellen): raise ValueError("Der Export ist unvollständig.")
     with _werkstatt() as ordner_neu:
         neu = Path(ordner_neu) / "neu.db"

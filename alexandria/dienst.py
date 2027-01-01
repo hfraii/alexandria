@@ -4,7 +4,7 @@ import base64, hashlib, io, json, re, secrets, socket, time
 from datetime import datetime
 from pathlib import Path
 from saat.merkmale import ARTEN, GRUPPEN, WIRKUNGEN
-from . import __version__, buch, empfehlung, katalogdienst, migration, quellen, rueckmeldung, sicherung
+from . import __version__, agora, buch, empfehlung, fundus, gefuehl, katalogdienst, migration, quellen, rueckmeldung, sicherung, termine, theater
 from .db import jetzt
 from .profil import eintrag_setzen, profil_laden
 from .quellen.basis import einfach
@@ -38,7 +38,9 @@ class Dienst:
         self.db = migration.oeffnen(daten / "alexandria.db", self.sicherungen)
         self.geladen = profil_laden(self.db, profil)
         buch.katalog_einspielen(self.db)
-        self.aufgabe = katalogdienst.Aufgabe(self.db, self.covers)
+        theater.kinos_laden(self.db, daten.parent / "privat", *([Path(profil).parent / "privat"] if profil else []))
+        self.fund = fundus.Fundus(daten / "fundus.db")
+        self.aufgabe = katalogdienst.Aufgabe(self.db, self.covers, self.fund)
         self._code, self._versuche, self.fern_port, self.app = None, 0, None, False
         sicherung.taeglich(self.db, self.sicherungen)
 
@@ -49,7 +51,8 @@ class Dienst:
         return {"version": __version__, "fern": fern, "app": self.app, "arten": ARTEN, "wirkungen": WIRKUNGEN, "einstellungen": db.einstellungen(),
                 "lage": empfehlung.lage_vorschlag(datetime.now(), db.hole("letzte_lage")), "name": (db.hole("profil") or {}).get("name"),
                 "offene_zuordnungen": z("SELECT COUNT(*) n FROM zuordnung WHERE bestaetigt=0"),
-                "zahl": z("SELECT COUNT(*) n FROM werk WHERE versteckt=0 AND geloescht=0"), "nachfrage": rueckmeldung.nachfragen(db), "klaeren": self.zu_klaeren(nur_zahl=True), "aufgabe": self.aufgabe.stand}
+                "zahl": z("SELECT COUNT(*) n FROM werk WHERE versteckt=0 AND geloescht=0"), "nachfrage": rueckmeldung.nachfragen(db), "klaeren": self.zu_klaeren(nur_zahl=True), "aufgabe": self.aufgabe.stand,
+                "fundus": sum(self.fund.zahl().values()), "heute": termine.liste(db)["heute"]}
 
     # ---------- Empfehlen ----------
     def empfehlen(self, d):
@@ -80,9 +83,9 @@ class Dienst:
         w = next((w for w in empfehlung.werke_laden(db) if w["id"] == wid), None)
         if not w: raise LookupError("Titel nicht gefunden")
         g, einst, lage = empfehlung.geschmack(db), db.einstellungen(), empfehlung.lage_pruefen(db.hole("letzte_lage") or empfehlung.lage_vorschlag(datetime.now()))
-        p = empfehlung.bewerten(w, lage, g, einst, datetime.now())
+        p, her = empfehlung.bewerten(w, lage, g, einst, datetime.now()), gefuehl.herkunft(db, wid)
         return {**{k: v for k, v in w.items() if k not in ("sperren", "gezeigt", "merkmale")},
-                "merkmale": [{"schluessel": m, "name": g[m]["name"], "gesamt": g[m]["gesamt"], "stufe": g[m]["stufe"]} for m in w["merkmale"] if m in g],
+                "merkmale": [{"schluessel": m, "name": g[m]["name"], "gruppe": g[m]["gruppe"], "gesamt": g[m]["gesamt"], "stufe": g[m]["stufe"], "staerke": gefuehl.stufe(n), "herkunft": her[m]} for m, n in w["merkmale"].items() if m in g],
                 "belege": db.alle("SELECT feld,quelle,url,geprueft FROM beleg WHERE werk_id=?", wid),
                 "verlauf": db.alle("SELECT ereignis,detail,am FROM verlauf WHERE werk_id=? ORDER BY am DESC, id DESC LIMIT 50", wid),
                 "fremd": db.alle("SELECT quelle,url FROM fremd_id WHERE werk_id=?", wid),
@@ -138,6 +141,8 @@ class Dienst:
             elif k == "ende":
                 if v not in (None, "rund", "offen", "unbekannt"): raise ValueError("Unbekannte Angabe zum Ende")
                 f[k] = v
+            elif k == "deutung":      # eigene Berichtigung einer Eigenschaft. 0 heißt „trifft nicht zu“, null nimmt die Berichtigung zurück
+                if not isinstance(v, dict) or not all(x in gefuehl.NAME and (n is None or n in (0, 1, 2, 3) and not isinstance(n, bool)) for x, n in v.items()): raise ValueError("Unbekannte Eigenschaft")
             elif k not in ("angebot", "angebot_weg"): raise ValueError(f"Unbekanntes Feld „{k}“")
         with buch.buendel(db):
             if e:
@@ -148,6 +153,7 @@ class Dienst:
                     if k in e and e[k] != alt[k]: buch.ereignis(db, alt["uid"], k, None if e[k] is None else str(e[k]))
             for k, v in f.items():
                 buch.schreiben(db, "werk", alt["uid"], k, v, beleg={"quelle": "du", "url": None, "geprueft": jetzt()[:10]})
+            for k, v in (d.get("deutung") or {}).items(): buch.schreiben(db, "deutung", alt["uid"], k, v)
             if d.get("angebot"):
                 a = d["angebot"]
                 name = text(a.get("anbieter"), "Anbieter", 80, True).replace("|", " ")
@@ -254,14 +260,14 @@ class Dienst:
                  "quellen_erlaubt": lambda v: isinstance(v, list) and set(v) <= set(quellen.ALLE),
                  "sicherungen_behalten": lambda v: isinstance(v, int) and not isinstance(v, bool) and 3 <= v <= 90,
                  "neues_zeigen": lambda v: isinstance(v, bool), "automatisch_nachsehen": lambda v: isinstance(v, bool),
-                 "einfuehrung_gesehen": lambda v: isinstance(v, bool), "bewegung": lambda v: isinstance(v, bool)}
+                 "einfuehrung_gesehen": lambda v: isinstance(v, bool), "bewegung": lambda v: isinstance(v, bool), "kinos": lambda v: bool(theater.kinos_pruefen(v)) or v == []}
         with buch.buendel(self.db):
             for k, v in d.items():
                 if k == "tmdb_schluessel" and not fern:
                     v = text(v, "Schlüssel", 400)
                     if v and not re.fullmatch(r"[A-Za-z0-9._\-]{20,400}", v): raise ValueError("Das sieht nicht nach einem TMDB-Schlüssel aus.")
                     self.db.setze(k, v)
-                elif k in pruef and pruef[k](v): buch.einstellen(self.db, k, v)
+                elif k in pruef and pruef[k](v): buch.einstellen(self.db, k, theater.kinos_pruefen(v) if k == "kinos" else v)
                 else: raise ValueError(f"Die Einstellung „{k}“ ist ungültig.")
         return self.einstellungen()
 
@@ -288,8 +294,45 @@ class Dienst:
         """Nur wenn eingeschaltet, höchstens einmal pro Woche."""
         db = self.db
         if not db.hole("automatisch_nachsehen") or not quellen.erlaubte(db): return
+        if self.aufgabe.stand["laeuft"]: return
+        da = {q.schluessel for q in quellen.erlaubte(db)}
+        if "wikidata" in da and fundus.faellig(self.fund): return self.aufgabe.starten("fundus_auffrischen")
+        for was, k, tage in (("gespraech", "agora", 1), ("kommendes", "kommend", 3)):      # nur auffrischen, was du schon einmal geholt hast
+            _, s = self.fund.gemerkt(k)
+            if s and da & katalogdienst.BRAUCHT[was] and (datetime.now() - datetime.fromisoformat(s)).days >= tage: return self.aufgabe.starten(was)
         alt = db.hole("aktualisiert_am")
         if not alt or (datetime.now() - datetime.fromisoformat(alt)).days >= 7: self.aufgabe.starten("entdecken")
+
+    # ---------- Ausbau ----------
+    def fundus_suchen(self, d):
+        m = [k for k in d.get("merkmale") or [] if k in gefuehl.NAME]
+        t = text(d.get("text"), "Suche", 200) or ""
+        if not t and not m and d.get("art") not in ARTEN: return {"treffer": [], "gesamt": 0}
+        return fundus.suchen(self.fund, self.db, t, d.get("art") if d.get("art") in ARTEN else None, m, ganz(d.get("von"), 1000, 2100, "Von"), ganz(d.get("bis"), 1000, 2100, "Bis"))
+
+    def fundus_stand(self):
+        _, s = self.fund.gemerkt("aktualisiert"); z = self.fund.zahl(); a = {x[0] for x in fundus.abschnitte(datetime.now().date())}; fertig = {r["schluessel"] for r in self.fund.alle("SELECT schluessel FROM abschnitt")}
+        return {"zahl": z, "gesamt": sum(z.values()), "stand": s, "abschnitte": len(a), "fertig": len(a & fertig), "frei": "wikidata" in (self.db.hole("quellen_erlaubt") or [])}
+
+    def fundus_aufnehmen(self, qid):
+        wid = fundus.aufnehmen(self.fund, self.db, str(qid)); w = self.db.eine("SELECT geloescht,uid FROM werk WHERE id=?", wid)
+        if w["geloescht"]: buch.zurueckholen(self.db, w["uid"])
+        eintrag_setzen(self.db, wid, merken=1)
+        return {"id": wid}
+
+    def gefuehl(self, d): return gefuehl.finden(self.db, d, self.fund)
+    def gefuehl_auswahl(self, wid): return gefuehl.auswahl(self.db, wid)
+    def agora(self): return {**agora.zeigen(self.db, self.fund), "frei": sorted({q.schluessel for q in quellen.erlaubte(self.db)} & katalogdienst.BRAUCHT["gespraech"])}
+    def theater(self):
+        da = {q.schluessel for q in quellen.erlaubte(self.db)}
+        return {**theater.zeigen(self.db, self.fund), "frei": "kinoprogramm" in da, "starts_frei": "tmdb" in da}
+
+    def anstehend(self):
+        k, s = self.fund.gemerkt("kommend"); heute, nr = jetzt()[:10], {buch.ziel(self.db, w["uid"]): w["id"] for w in self.db.alle("SELECT uid,id FROM werk WHERE geloescht=0")}
+        folgen = [{**x, "werk_id": nr.get(buch.ziel(self.db, x["werk"])) if x["werk"] else None} for x in k or [] if x["art"] == "folge" and x["datum"][:10] >= heute]
+        return {"termine": termine.liste(self.db), "folgen": folgen, "stand": s, "fortsetzungen": fundus.fortsetzungen(self.fund, self.db)[:40], "fundus": sum(self.fund.zahl().values()), "frei": bool({q.schluessel for q in quellen.erlaubte(self.db)} & katalogdienst.BRAUCHT["kommendes"])}
+
+    def schliessen(self): self.aufgabe.anhalten(); self.fund.schliessen(); self.db.schliessen()
 
     # ---------- Handy ----------
     @staticmethod

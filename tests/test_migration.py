@@ -32,12 +32,27 @@ def alte_datenbank(p):
         v.execute("COMMIT")
 
 
+class VonZweiAufDrei(Fall):
+    def test_nur_ergaenzt(self):
+        self.d.werk_aendern(self.id("Andor"), {"bewertung": 9, "notiz": "bleibt"}); p = self.ordner / "daten" / "alexandria.db"
+        self.db.v.execute("DROP TABLE termin"); self.db.v.execute("PRAGMA user_version=2"); vor = ansicht(self.db); self.db.schliessen()
+        self.db = self.d.db = M.oeffnen(p, self.d.sicherungen); self.assertEqual(self.db.version(), 3); self.assertEqual(ansicht(self.db), vor); self.assertEqual(len(list(self.d.sicherungen.glob("*_migration.db"))), 1)
+
+    def test_export_der_version_zwei(self):
+        self.d.werk_aendern(self.id("Andor"), {"bewertung": 9}); e = S.exportieren(self.db); e["schema"] = 2; del e["daten"]["termin"]; S.importieren(self.db, json.loads(json.dumps(e)), self.d.sicherungen); self.assertEqual(self.lade("Andor")["e"]["bewertung"], 9)
+
+    def test_eigener_titel_geht_im_neuen_katalog_auf(self):
+        u = B.anlegen(self.db, {"titel": "Andor", "art": "serie", "jahr": 2022}, "du"); i = self.db.eine("SELECT id FROM werk WHERE uid=?", u)["id"]; self.d.werk_aendern(i, {"bewertung": 9}); v = B.anlegen(self.db, {"titel": "Nimona", "art": "film", "jahr": 1950}, "du")
+        self.db.setze("katalog_stand", None); B.katalog_einspielen(self.db); self.assertEqual(len([w for w in self.d.werke() if w["titel"] == "Andor"]), 1); self.assertEqual(self.lade("Andor")["e"]["bewertung"], 9); self.assertEqual(B.ziel(self.db, v), v)
+        k = B.ziel(self.db, u); self.assertTrue(k.startswith("k")); B.entscheiden(self.db, k, u, "verschieden"); self.db.setze("katalog_stand", None); B.katalog_einspielen(self.db); self.assertEqual(len([w for w in self.d.werke() if w["titel"] == "Andor"]), 2)
+
+
 class Migration(unittest.TestCase):
     def setUp(self): self.o = Path(tempfile.mkdtemp()); self.p = self.o / "alexandria.db"; self.s = self.o / "sicherungen"; alte_datenbank(self.p)
     def tearDown(self): shutil.rmtree(self.o)
 
     def test_alles_persoenliche_bleibt(self):
-        db = M.oeffnen(self.p, self.s); self.assertEqual(db.version(), 2); w = {x["titel"]: x for x in E.werke_laden(db)}
+        db = M.oeffnen(self.p, self.s); self.assertEqual(db.version(), D.SCHEMA_VERSION); w = {x["titel"]: x for x in E.werke_laden(db)}
         self.assertEqual((w["Mindhunter"]["e"]["zustand"], w["Mindhunter"]["e"]["kenntnis"], w["Mindhunter"]["beschreibung"]), (None, "genannt", "Text"))       # nur angenommen
         self.assertEqual((w["Severance"]["e"]["zustand"], w["Severance"]["e"]["bewertung"]), ("fertig", 9))                                                 # selbst bewertet
         e = w["Andor"]["e"]; self.assertEqual((e["zustand"], e["folge"], e["staffel"], e["merken"], e["notiz"], e["geaendert"], w["Andor"]["minuten"]), ("aktiv", 5, 1, 1, "Notiz", SPAET, 44))

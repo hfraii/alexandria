@@ -28,7 +28,7 @@ def alles(ordner: Path) -> dict:
             n = (d.db.hole("starts") or 0) + 1; d.db.setze("starts", n); w = d.werke()[0]; alt = d.werk(w["id"])["e"].get("notiz")
             if n > 1: muss(alt == f"Start {n - 1}", f"erwartet Start {n - 1}, gefunden {alt}")
             d.werk_aendern(w["id"], {"notiz": f"Start {n}"}); return {"start": n, "geraet": buch.geraet(d.db), "vorher": alt}
-        finally: d.db.schliessen()
+        finally: d.schliessen()
     pruefe("persistenz", persistenz)
     weg = Path(tempfile.mkdtemp(dir=ordner)); d = None
     try:
@@ -55,7 +55,7 @@ def alles(ordner: Path) -> dict:
             def abgl():
                 b = Dienst(weg / "b", None)
                 try: n = abgleich.holen(b.db, lambda v, h: json.loads(json.dumps(abgleich.paket(d.db, v, h)))); muss(buch.versionen(b.db) == buch.versionen(d.db), "ungleich"); return n
-                finally: b.db.schliessen()
+                finally: b.schliessen()
             pruefe("abgleich", abgl)
             def netz():
                 v = Verbund(d, 0, "probe"); threading.Thread(target=v.pc.serve_forever, daemon=True).start(); p = v.pc.server_address[1]
@@ -69,7 +69,7 @@ def alles(ordner: Path) -> dict:
             pruefe("lokale_verbindung", netz)
         pruefe("tls_zertifikate", lambda: muss(ssl.create_default_context().cert_store_stats()["x509_ca"] or ssl.get_default_verify_paths().cafile or ssl.get_default_verify_paths().capath, "keine"))
     finally:
-        if d: d.db.schliessen()
+        if d: d.schliessen()
         shutil.rmtree(weg, ignore_errors=True)
     return aus
 

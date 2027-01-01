@@ -13,7 +13,7 @@ class Fall(unittest.TestCase):
     profil = PROFIL
     def setUp(self):
         self.ordner = Path(tempfile.mkdtemp()); self.d = Dienst(self.ordner / "daten", self.profil); self.db = self.d.db
-    def tearDown(self): self.db.schliessen(); shutil.rmtree(self.ordner)
+    def tearDown(self): self.d.fund.schliessen(); self.db.schliessen(); shutil.rmtree(self.ordner)
     def id(self, titel): return self.db.eine("SELECT id FROM werk WHERE titel=?", titel)["id"]
     def lade(self, titel): return next(w for w in E.werke_laden(self.db) if w["titel"] == titel)
     def tor(self, titel, **lage): return E.tor(self.lade(titel), E.lage_pruefen(lage), self.db.einstellungen(), ABEND)

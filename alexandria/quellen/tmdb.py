@@ -53,3 +53,26 @@ class TMDB(Quelle):
         aus += [self._treffer(x, "serie") for x in (self._frage("/discover/tv", watch_region=self.region, with_watch_monetization_types="flatrate", sort_by="popularity.desc",
                 **{"first_air_date.gte": ab, "first_air_date.lte": h.isoformat()}) or {}).get("results", [])]
         return [self.details(t["kennung"], t["art"]) or t for t in aus[:24]]
+
+    def starts(self, tage=120):
+        """Kommende Kinostarts in Deutschland (Startart 2 und 3: Kino). Die Anfrage enthält nur Zeitraum und Region."""
+        h, aus = date.today(), []
+        for seite in (1, 2, 3):
+            d = self._frage("/discover/movie", region=self.region, with_release_type="2|3", sort_by="popularity.desc", page=seite, **{"release_date.gte": h.isoformat(), "release_date.lte": (h + timedelta(days=tage)).isoformat()}) or {}
+            for x in d.get("results", []):
+                if x.get("release_date"): aus.append({"quelle": self.schluessel, "kennung": f"movie/{x['id']}", "art": "start", "titel": x["title"], "datum": x["release_date"], "text": "Kinostart in Deutschland", "url": f"{self.url}/movie/{x['id']}", "genres": [GENRE[g] for g in x.get("genre_ids", []) if g in GENRE]})
+            if seite >= d.get("total_pages", 1): break
+        return aus
+
+    def gespraech(self):
+        """Wochentrend von TMDB mit Durchschnittsnote und Zahl der Stimmen."""
+        aus = []
+        for weg, art in (("movie", "film"), ("tv", "serie")):
+            for platz, x in enumerate((self._frage(f"/trending/{weg}/week") or {}).get("results", []), 1):
+                aus.append({**self._treffer(x, art), "genres": [GENRE[g] for g in x.get("genre_ids", []) if g in GENRE], "platz": platz, "schnitt": round(x["vote_average"] * 10) if x.get("vote_count") else None, "stimmen": x.get("vote_count")})
+        return aus
+
+
+# Feste Nummern von TMDB, englische Namen wie in den Regeln
+GENRE = {28: "action film", 12: "adventure film", 16: "animation", 35: "comedy film", 80: "crime film", 99: "documentary", 18: "drama film", 10751: "family film", 14: "fantasy film", 36: "historical film", 27: "horror film", 10402: "music", 9648: "mystery film",
+         10749: "romance film", 878: "science fiction film", 53: "thriller", 10752: "war film", 37: "western", 10759: "action & adventure", 10765: "science fiction & fantasy", 10768: "war & politics"}

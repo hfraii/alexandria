@@ -38,3 +38,11 @@ class TVmaze(Quelle):
                 if s and f.get("season") == 1 and f.get("number") == 1 and s.get("type") in ("Scripted", "Animation") and s.get("language") in SPRACHEN:
                     aus[s["id"]] = self._treffer(s)
         return list(aus.values())
+
+    def naechste(self, kennungen):
+        """Nächste angekündigte Folge. Gesendet wird nur die Kennung der Serie."""
+        aus = []
+        for k in kennungen:
+            s = self.json(f"{self.api}/shows/{int(k)}", {"embed": "nextepisode"}); n = ((s or {}).get("_embedded") or {}).get("nextepisode")
+            if n and n.get("airdate"): aus.append({"quelle": self.schluessel, "kennung": str(k), "art": "folge", "titel": s["name"], "datum": n["airdate"], "text": f"Staffel {n.get('season')}, Folge {n.get('number')}" if n.get("number") else f"Staffel {n.get('season')}", "url": s.get("url")})
+        return aus

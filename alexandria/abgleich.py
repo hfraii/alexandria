@@ -58,13 +58,15 @@ MUSTER = {"fremd": (r"[a-z_]{1,30}:[^\s]{1,120}", lambda v: _dict(("url",))(v) a
           "verlauf": (r"\w{1,64}", lambda v: _dict(("ereignis", "detail", "am"))(v) and (v is None or all(_t(500)(x) for x in v.values()) and v["ereignis"] and v["am"])),
           "rueckmeldung": (r"\w{1,64}", lambda v: _dict(("art", "lage", "am", "bis"))(v) and (v is None or all(_t(5000)(x) for x in v.values()) and v["art"] and v["am"])),
           "deutung": (r"\w{1,60}", _aus(None, 0, 1, 2, 3)),
-          "termin": (r"daten", lambda v: _dict(("art", "datum", "titel", "text", "werk", "url", "erledigt"))(v) and (v is None or isinstance(v["titel"], str) and bool(re.fullmatch(r"\d{4}-\d\d-\d\d(T\d\d:\d\d)?", str(v["datum"]))) and _url(v["url"]))),
+          "termin": (r"daten", lambda v: v is None or _dict(("art", "datum", "titel", "text", "werk", "url", "erledigt"))(v) and v["art"] in ("start", "folge", "vorstellung", "eigen") and isinstance(v["titel"], str) and 0 < len(v["titel"]) <= 300
+                     and isinstance(v["datum"], str) and re.fullmatch(r"\d{4}-\d\d-\d\d(T\d\d:\d\d)?", v["datum"]) is not None and _t(1000)(v["text"]) and _url(v["url"]) and (v["werk"] is None or isinstance(v["werk"], str) and re.fullmatch(r"[ku][0-9a-f]{32}", v["werk"]) is not None) and _schalter(v["erledigt"])),
           "gleich": (r"[ku][0-9a-f]{32}", _aus("gleich", "verschieden")),
           "einstellung": (r"wert", lambda v: True), "aussage": (r"text", lambda v: _dict(("bereich", "art", "text", "platz"))(v) and (v is None or isinstance(v["platz"], int) and all(isinstance(v[k], str) for k in ("bereich", "art", "text")))),
           "merkmal": (r"eigen|profil", lambda v: v is None or isinstance(v, (int, float)) and not isinstance(v, bool) and -1 <= v <= 1 or _dict(("stufe", "start", "beleg"))(v) and isinstance(v, dict) and isinstance(v["stufe"], str) and isinstance(v["start"], (int, float)) and -1 <= v["start"] <= 1),
           "zuordnung": (r"ziel", lambda v: v is not None and _dict(("werk", "alternativen", "bestaetigt"))(v) and isinstance(v["werk"], str) and isinstance(v["alternativen"], list) and all(isinstance(a, str) for a in v["alternativen"]))}
 EINSTELLUNG = {"region": lambda v: isinstance(v, str) and re.fullmatch("[A-Z]{2}", v), "tonsprachen": _liste(lambda x: re.fullmatch("[a-z]{2}", x)), "anbieter": _liste(lambda x: len(x) < 80),
-               "neues_zeigen": lambda v: isinstance(v, bool), "profil": lambda v: v is None or isinstance(v, dict)}
+               "neues_zeigen": lambda v: isinstance(v, bool), "profil": lambda v: v is None or isinstance(v, dict),
+               "kinos": lambda v: isinstance(v, list) and len(v) <= 50 and all(_dict(("name", "ort", "link", "feed"))(k) and k and _t(120)(k["name"]) and k["name"] and _t(120)(k["ort"]) and _url(k["link"]) and _url(k["feed"]) for k in v)}
 
 
 def pruefen(o: dict):
@@ -80,6 +82,7 @@ def pruefen(o: dict):
     if not isinstance(basis, list) or not all(isinstance(b, str) for b in basis): nein("Basis")
     if beleg is not None and not (_dict(("quelle", "url", "geprueft"))(beleg) and isinstance(beleg["quelle"], str) and _url(beleg["url"]) and _t(40)(beleg["geprueft"])): nein("Beleg")
     if (o["objekt"] in buch.WERKOBJEKTE or o["objekt"] == "gleich") and not re.fullmatch(r"[ku][0-9a-f]{32}", o["uid"]): nein("Werk")
+    if o["objekt"] == "termin" and not re.fullmatch(r"t[0-9a-f]{32}", o["uid"]): nein("Termin")
     if o["objekt"] in PRUEFEN: ok = PRUEFEN[o["objekt"]].get(o["feld"])
     elif o["objekt"] in MUSTER: m, ok = MUSTER[o["objekt"]]; ok = ok if re.fullmatch(m, o["feld"]) else None
     else: ok = None

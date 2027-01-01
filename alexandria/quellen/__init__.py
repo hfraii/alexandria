@@ -1,16 +1,18 @@
 """Online-Quellen. Ohne ausdrückliche Zustimmung pro Quelle geht keine einzige Anfrage hinaus.
 
 Neue Quelle: Klasse von basis.Quelle ableiten und unten eintragen.
-Übertragen werden nur Titel, Kennung, Datum oder Saison, niemals Profil, Bewertungen oder Verlauf.
+Übertragen werden nur Titel, Kennung, Datum, Region oder Saison, niemals Profil, Bewertungen oder Verlauf.
 """
 from .anilist import AniList
 from .basis import Quelle, QuelleFehler
+from .kinoprogramm import Kinoprogramm
 from .openlibrary import OpenLibrary
 from .tmdb import TMDB
 from .tvmaze import TVmaze
 from .wikidata import Wikidata
+from .wikipedia import Wikipedia
 
-ALLE: dict[str, type[Quelle]] = {q.schluessel: q for q in (TMDB, TVmaze, AniList, OpenLibrary, Wikidata)}
+ALLE: dict[str, type[Quelle]] = {q.schluessel: q for q in (Wikidata, TMDB, TVmaze, AniList, OpenLibrary, Wikipedia, Kinoprogramm)}
 _offen: dict[tuple, Quelle] = {}
 
 

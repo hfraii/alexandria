@@ -56,15 +56,17 @@ def heben(pfad: Path) -> dict:
     with closing(D.verbinden(pfad)) as v:
         ist = D.version(v)
         if ist == SCHEMA_VERSION: return {"von": ist, "nach": ist}
-        alt = _bild_1(v) if ist == 1 else None
+        alt, vorher = (_bild_1(v), None) if ist == 1 else (None, _bild(v, D.TABELLEN_JE[ist]))
         D.schema_heben(v)
         _ganz(v)
         bericht = {"von": ist, "nach": SCHEMA_VERSION, "am": D.jetzt()}
         if alt: bericht |= vergleichen(alt, v)
+        elif vorher != _bild(v, D.TABELLEN_JE[ist]): raise MigrationFehler("Nach der Umstellung stimmt der alte Inhalt nicht mehr.")
         return bericht
 
 
 def _z(v, sql, *p): return [dict(r) for r in v.execute(sql, p)]
+def _bild(v, tabellen): return {t: _z(v, f"SELECT * FROM {t} ORDER BY rowid") for t in tabellen}
 def _bild_1(v): return {t: _z(v, f"SELECT * FROM {t}") for t in D.TABELLEN_V1}
 
 

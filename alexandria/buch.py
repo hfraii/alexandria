@@ -27,7 +27,7 @@ WERK = ZAHLEN + TEXTE + LISTEN + ("versteckt",)
 SCHALTER = ("merken", "favorit", "komfort", "mit_untertiteln")
 EINTRAG = ("zustand", "kenntnis", "gewaehlt", "bewertung", "neigung", "neigung_grund", "staffel", "folge", "fortschritt", "notiz") + SCHALTER
 WERKOBJEKTE = ("werk", "eintrag", "fremd", "angebot", "verlauf", "rueckmeldung", "deutung")
-GETEILT = ("region", "tonsprachen", "anbieter", "neues_zeigen", "profil")     # Einstellungen, die auf allen Geräten gelten
+GETEILT = ("region", "tonsprachen", "anbieter", "neues_zeigen", "profil", "kinos")     # Einstellungen, die auf allen Geräten gelten
 STREITBAR = {("eintrag", f) for f in ("bewertung", "notiz", "zustand", "fortschritt")} | {("werk", f) for f in ("titel", "jahr", "art", "ton_de", "minuten")}
 KATALOGPFAD = Path(saat.__file__).resolve().parent / "katalog.json"
 _katalog: dict = {}
@@ -348,6 +348,10 @@ def _rest_bauen(db, objekt):
             p = werte.get((k, "profil")) or {"stufe": "neutral", "start": 0, "beleg": None}
             db.tu("INSERT INTO merkmal VALUES(?,?,?,?,?,?,?) ON CONFLICT(schluessel) DO UPDATE SET name=excluded.name,gruppe=excluded.gruppe,stufe=excluded.stufe,start=excluded.start,beleg=excluded.beleg,eigen=excluded.eigen",
                   k, name, gruppe, p["stufe"], p["start"], p["beleg"], werte.get((k, "eigen")))
+    elif objekt == "termin":
+        db.tu("DELETE FROM termin")
+        for (u, _), v in werte.items():
+            if v: db.tu("INSERT INTO termin(uid,art,datum,titel,text,werk,url,erledigt) VALUES(?,?,?,?,?,?,?,?)", u, v["art"], v["datum"], v["titel"], v["text"], v["werk"], v["url"], int(bool(v["erledigt"])))
     elif objekt == "aussage":
         db.tu("DELETE FROM aussage")
         for v in sorted((v for v in werte.values() if v), key=lambda v: (v["platz"], v["text"])): db.tu("INSERT INTO aussage(bereich,art,text) VALUES(?,?,?)", v["bereich"], v["art"], v["text"])
@@ -364,7 +368,7 @@ def neu_aufbauen(db):
     with buendel(db):
         b = db.buendel; b["gruppen"] = True
         b["uids"] |= set(katalog()) | {r["uid"] for r in db.alle(f"SELECT DISTINCT uid FROM aenderung WHERE objekt IN ({','.join('?' * len(WERKOBJEKTE))})", *WERKOBJEKTE)}
-        b["rest"] |= {"merkmal", "einstellung", "aussage", "zuordnung"}
+        b["rest"] |= {"merkmal", "einstellung", "aussage", "zuordnung", "termin"}
 
 
 def katalog_einspielen(db):
@@ -372,7 +376,20 @@ def katalog_einspielen(db):
     from saat import merkmale
     marke = hashlib.sha256(KATALOGPFAD.read_bytes() + repr(merkmale.MERKMALE).encode()).hexdigest()
     if db.hole("katalog_stand") == marke: return
-    with buendel(db): neu_aufbauen(db); db.setze("katalog_stand", marke)
+    with buendel(db): neu_aufbauen(db); abschliessen(db); _katalog_verbinden(db); db.setze("katalog_stand", marke)
+
+
+def _katalog_verbinden(db):
+    """Ein neues Katalogwerk, das du schon selbst aufgenommen hattest: gleicher Name, gleiche Art, Jahr passt. Dann ist es dasselbe.
+
+    Deine Angaben bleiben am Werk. Ein ausdrückliches „verschieden“ von dir geht vor und verhindert die Verbindung dauerhaft."""
+    from .quellen.basis import einfach
+    nach, entschieden = {}, {(r["uid"], r["feld"]) for r in db.alle("SELECT uid,feld FROM aenderung WHERE objekt='gleich'")}
+    for u, k in katalog().items():
+        for n in {einfach(k["titel"]), einfach(k["original"])} - {""}: nach.setdefault((n, k["art"]), []).append((u, k["jahr"]))
+    for w in db.alle("SELECT uid,titel,original,art,jahr FROM werk WHERE geloescht=0 AND uid LIKE 'u%'"):
+        k = {u for n in {einfach(w["titel"]), einfach(w["original"])} - {""} for u, j in nach.get((n, w["art"]), []) if j and w["jahr"] and abs(j - w["jahr"]) <= 1}
+        if len(k) == 1 and (min(*k, w["uid"]), max(*k, w["uid"])) not in entschieden: schreiben(db, "gleich", min(*k, w["uid"]), max(*k, w["uid"]), "gleich", rang=KATALOG)
 
 
 # ---------- Widersprüche ----------

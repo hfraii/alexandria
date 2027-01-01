@@ -7,7 +7,8 @@ MAX_BYTES = 8 * 1024 * 1024
 
 
 class QuelleFehler(Exception):
-    """Verständliche Meldung für die Oberfläche."""
+    """Verständliche Meldung für die Oberfläche. `zu_schwer` heißt: kleiner fragen könnte helfen."""
+    def __init__(self, text, zu_schwer=False): super().__init__(text); self.zu_schwer = zu_schwer
 
 
 class Quelle:
@@ -26,23 +27,24 @@ class Quelle:
             if d > 0: time.sleep(d)
             self._letzte = time.monotonic()
 
-    def holen(self, url, parameter=None, koerper=None, kopf=None) -> bytes:
+    def holen(self, url, parameter=None, koerper=None, kopf=None, frist=15, hoechstens=MAX_BYTES) -> bytes:
         self.warten()
         if parameter: url += ("&" if "?" in url else "?") + urllib.parse.urlencode(parameter)
         h = {"User-Agent": f"Alexandria/{__version__} (private, lokale Medienbibliothek)", "Accept": "*/*", **(kopf or {})}
         d = None
         if koerper is not None: d, h["Content-Type"] = json.dumps(koerper).encode(), "application/json"
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data=d, headers=h), timeout=15) as a:
-                b = a.read(MAX_BYTES + 1)
+            with urllib.request.urlopen(urllib.request.Request(url, data=d, headers=h), timeout=frist) as a:
+                b = a.read(hoechstens + 1)
         except urllib.error.HTTPError as f:
             if f.code == 404: return b"null"
             if f.code == 429: raise QuelleFehler(f"{self.name} bittet um eine Pause. In ein paar Minuten noch einmal versuchen.") from f
             if f.code == 401: raise QuelleFehler(f"{self.name} lehnt den Zugangsschlüssel ab.") from f
-            raise QuelleFehler(f"{self.name} antwortet mit Fehler {f.code}.") from f
+            raise QuelleFehler(f"{self.name} antwortet mit Fehler {f.code}.", f.code >= 500) from f
         except OSError as f:
+            if isinstance(f, TimeoutError) or isinstance(getattr(f, "reason", None), TimeoutError): raise QuelleFehler(f"{self.name} braucht zu lange für die Antwort.", True) from f
             raise QuelleFehler(f"{self.name} ist nicht erreichbar. Besteht eine Internetverbindung?") from f
-        if len(b) > MAX_BYTES: raise QuelleFehler(f"Die Antwort von {self.name} ist zu groß.")
+        if len(b) > hoechstens: raise QuelleFehler(f"Die Antwort von {self.name} ist zu groß.")
         return b
 
     def json(self, *a, **k):
