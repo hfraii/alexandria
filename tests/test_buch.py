@@ -92,7 +92,7 @@ class Buch(Fall):
         K.uebernehmen(self.db, treffer(minuten=90), self.d.covers, i); self.assertEqual(v, B.versionen(self.db)); self.d.werk_aendern(i, {"merken": True}); self.assertFalse(B.ist_entdeckung(self.db, u)); self.assertEqual((self.d.werk(i)["minuten"], self.d.werk(i)["titel"]), (90, "Fund")); self.assertNotEqual(v, B.versionen(self.db))
 
     def test_ohne_profil_neutral(self):
-        d = Dienst(self.ordner / "leer", None); self.assertEqual(len(d.werke()), 131); self.assertEqual(d.db.alle("SELECT * FROM eintrag"), []); self.assertEqual({m["start"] for m in d.geschmack()["merkmale"]}, {0}); self.assertTrue(d.empfehlen({"lage": {}})["vorschlaege"]); d.db.schliessen()
+        d = Dienst(self.ordner / "leer", None); self.assertEqual(len(d.werke()), len(B.katalog())); self.assertEqual(d.db.alle("SELECT * FROM eintrag"), []); self.assertEqual({m["start"] for m in d.geschmack()["merkmale"]}, {0}); self.assertTrue(d.empfehlen({"lage": {}})["vorschlaege"]); d.db.schliessen()
 
     def test_gleicher_wert_schreibt_nichts(self):
         self.d.werk_aendern(self.id("Andor"), {"bewertung": 9}); v = B.versionen(self.db); self.d.werk_aendern(self.id("Andor"), {"bewertung": 9}); self.assertEqual(v, B.versionen(self.db))

@@ -150,7 +150,7 @@ def geschmack_punkte(w, lage, g) -> tuple[float, list]:
         if m == "romanze_dominant" and leicht_ok: b = max(b, 0)
         if b < -.8: b *= 2
         teile.append((m, round(b, 3)))
-    roh = sum(b for _, b in teile) / (1 + .45 * max(0, len(teile) - 2))
+    roh = sum(b for _, b in teile) / (1 + .45 * max(0, sum(abs(b) > .05 for _, b in teile) - 2))
     return .5 + .5 * math.tanh(roh / 2.4), sorted(teile, key=lambda t: -abs(t[1]))
 
 

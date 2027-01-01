@@ -44,7 +44,7 @@ class Migration(unittest.TestCase):
         self.assertEqual((w["Nimona"]["ton_de"], w["Brooklyn Nine-Nine"]["ton_de"], w["Eigener Titel"]["id"], w["Eigener Titel"]["cover"]), ("wahrscheinlich", "ja", 6, "6-1.jpg")); self.assertEqual(w["Nimona"]["sperren"][0]["art"], "heute_nicht")
         self.assertEqual((db.hole("tmdb_schluessel"), db.hole("anbieter"), db.eine("SELECT eigen FROM merkmal WHERE schluessel='sf'")["eigen"]), ("k" * 32, ["Netflix"], .5))
         self.assertTrue(B.ist_entdeckung(db, w["Entdeckung"]["uid"])); self.assertFalse(B.ist_entdeckung(db, w["Noch eine"]["uid"])); self.assertNotIn("k" * 32, str(db.alle("SELECT * FROM aenderung")))
-        vor = ansicht(db); B.katalog_einspielen(db); self.assertEqual(db.eine("SELECT COUNT(*) n FROM werk")["n"], 131 + 3); nach = ansicht(db); self.assertEqual(vor["verlauf"], nach["verlauf"]); self.assertEqual(vor["eintrag"], nach["eintrag"]); db.schliessen()
+        vor = ansicht(db); B.katalog_einspielen(db); self.assertEqual(db.eine("SELECT COUNT(*) n FROM werk")["n"], len(B.katalog()) + 3); nach = ansicht(db); self.assertEqual(vor["verlauf"], nach["verlauf"]); self.assertEqual(vor["eintrag"], nach["eintrag"]); db.schliessen()
 
     def test_sicherung_ist_das_unveraenderte_original(self):
         with closing(sqlite3.connect(self.p)) as c: vor = list(c.iterdump())
@@ -72,7 +72,7 @@ class Migration(unittest.TestCase):
         d = Dienst(self.o / "andere", PROFIL); alt = d.sicherungen / "alexandria_20261201-120000_hand.db"; shutil.copy(self.p, alt)
         with closing(D.verbinden(self.p)) as v: paket = {"format": "alexandria-export", "schema": 1, "daten": {t: [dict(r) for r in v.execute(f"SELECT * FROM {t}")] for t in D.TABELLEN_V1}}
         for tun in (lambda: S.zurueck(d.db, d.sicherungen, alt.name), lambda: S.importieren(d.db, json.loads(json.dumps(paket)), d.sicherungen)):
-            tun(); w = next(x for x in d.werke() if x["titel"] == "Andor"); self.assertEqual((w["zustand"], w["folge"], w["minuten"]), ("aktiv", 5, 44)); self.assertEqual(len(d.werke()), 134); d.werk_aendern(w["id"], {"bewertung": 2})
+            tun(); w = next(x for x in d.werke() if x["titel"] == "Andor"); self.assertEqual((w["zustand"], w["folge"], w["minuten"]), ("aktiv", 5, 44)); self.assertEqual(len(d.werke()), len(B.katalog()) + 3); d.werk_aendern(w["id"], {"bewertung": 2})
         self.assertEqual(S.NAME.match("alexandria_20261201-120000_migration.db")[1], "migration"); d.db.schliessen()
 
     def test_direktes_oeffnen_ohne_sicherung_ist_gesperrt(self): self.assertRaises(RuntimeError, D.Datenbank, self.p)

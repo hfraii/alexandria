@@ -1,6 +1,6 @@
 import json, sqlite3, unittest
 from tests.hilfe import *
-from alexandria import sicherung as S
+from alexandria import buch as B, sicherung as S
 from alexandria.db import Datenbank, GERAETEEIGEN, TABELLEN
 
 
@@ -10,7 +10,7 @@ class Daten(Fall):
     def test_bleibt_nach_neustart(self):
         self.d.werk_aendern(self.id("Andor"), {"bewertung": 10, "notiz": "Ferrix"}); self.db.schliessen()
         self.d = Dienst(self.ordner / "daten", PROFIL); self.db = self.d.db
-        self.assertEqual((self.lade("Andor")["e"]["bewertung"], self.lade("Andor")["e"]["notiz"]), (10, "Ferrix")); self.assertEqual(self.db.eine("SELECT COUNT(*) n FROM werk")["n"], 132)
+        self.assertEqual((self.lade("Andor")["e"]["bewertung"], self.lade("Andor")["e"]["notiz"]), (10, "Ferrix")); self.assertEqual(self.db.eine("SELECT COUNT(*) n FROM werk")["n"], len(B.katalog()) + 1)
 
     def test_export_import_ist_verlustfrei(self):
         self.d.werk_aendern(self.id("Andor"), {"bewertung": 10, "folge": 3}); self.d.empfehlen({"lage": {}}); vor = self.stand()

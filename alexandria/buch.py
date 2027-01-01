@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 import saat      # unter Android werden die Daten des Pakets erst beim Import entpackt
+from saat.merkmale import STAERKEN
 from .db import Datenbank, VORGABEN, jetzt
 
 ANLAGE, KATALOG, ONLINE, DU = 0, 1, 2, 3
@@ -25,7 +26,7 @@ LISTEN = ("wirkungen", "genres")
 WERK = ZAHLEN + TEXTE + LISTEN + ("versteckt",)
 SCHALTER = ("merken", "favorit", "komfort", "mit_untertiteln")
 EINTRAG = ("zustand", "kenntnis", "gewaehlt", "bewertung", "neigung", "neigung_grund", "staffel", "folge", "fortschritt", "notiz") + SCHALTER
-WERKOBJEKTE = ("werk", "eintrag", "fremd", "angebot", "verlauf", "rueckmeldung")
+WERKOBJEKTE = ("werk", "eintrag", "fremd", "angebot", "verlauf", "rueckmeldung", "deutung")
 GETEILT = ("region", "tonsprachen", "anbieter", "neues_zeigen", "profil")     # Einstellungen, die auf allen Geräten gelten
 STREITBAR = {("eintrag", f) for f in ("bewertung", "notiz", "zustand", "fortschritt")} | {("werk", f) for f in ("titel", "jahr", "art", "ton_de", "minuten")}
 KATALOGPFAD = Path(saat.__file__).resolve().parent / "katalog.json"
@@ -166,7 +167,7 @@ def anlegen(db, w: dict, herkunft: str, rang=ANLAGE, uhr=None, lokal=False, uid=
     with buendel(db):
         for f, v in {**{k: w.get(k) for k in WERK}, "herkunft": herkunft, "angelegt": w.get("angelegt") or jetzt()}.items():
             if v not in (None, "", []): schreiben(db, "werk", uid, f, v, rang, uhr=uhr, lokal=lokal)
-        if w.get("merkmale"): schreiben(db, "werk", uid, "merkmale", {"liste": list(w["merkmale"]), "herkunft": w.get("merkmal_herkunft", "redaktion")}, rang, uhr=uhr, lokal=lokal)
+        if w.get("merkmale"): schreiben(db, "werk", uid, "merkmale", {"liste": list(w["merkmale"]), "herkunft": w.get("merkmal_herkunft", "redaktion"), **({"staerken": w["staerken"]} if w.get("staerken") else {})}, rang, uhr=uhr, lokal=lokal)
     return uid
 
 
@@ -310,8 +311,12 @@ def bauen(db, uid) -> int | None:
         for u, d in sorted(leb.items(), key=lambda x: (x[1].get("am") or "", x[0])):
             db.tu(f"INSERT INTO {t}(werk_id,uid,{','.join(spalten)}) VALUES(?,?{',?' * len(spalten)}) ON CONFLICT(uid) DO UPDATE SET werk_id=excluded.werk_id", wid, u, *(d.get(s) for s in spalten))
     if weg: return wid
-    m = sieger.get(("werk", "merkmale")); md = json.loads(m["wert"]) if m and not kat else {"liste": kat["merkmale"], "herkunft": "redaktion"} if kat else {"liste": [], "herkunft": ""}
-    for x in md["liste"]: db.tu("INSERT OR IGNORE INTO werk_merkmal VALUES(?,?,1,?)", wid, x, md["herkunft"])
+    m = sieger.get(("werk", "merkmale")); md = json.loads(m["wert"]) if m and not kat else {"liste": kat["merkmale"], "herkunft": "redaktion", "staerken": kat["staerken"]} if kat else {"liste": [], "herkunft": ""}
+    deutung = {x: (STAERKEN[(md.get("staerken") or {}).get(x, 3)], md["herkunft"]) for x in md["liste"]}
+    for (objekt, f), o in sieger.items():      # eigene Deutung geht vor, 0 heißt „trifft nicht zu“
+        if objekt == "deutung" and o["wert"] != "null": n = json.loads(o["wert"]); deutung[f] = (STAERKEN[n], "du") if n else None
+    for x, v in deutung.items():
+        if v: db.tu("INSERT OR IGNORE INTO werk_merkmal VALUES(?,?,?,?)", wid, x, *v)
     for b in belege: db.tu("INSERT INTO beleg VALUES(?,?,?,?,?)", wid, *b)
     for (objekt, f), o in sorted(sieger.items()):
         if objekt == "fremd" and o["wert"] != "null":
