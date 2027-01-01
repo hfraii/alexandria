@@ -37,6 +37,14 @@ class Abgleich(unittest.TestCase):
         self.assertEqual({s["gilt"], s["auch"][0]["wert"]}, {4, 9}); self.pc.klaeren({"was": "widerspruch", "objekt": "eintrag", "uid": s["uid"], "feld": "bewertung", "wert": s["auch"][0]["wert"]}); self.sync(); self.gleich()
         self.assertEqual(self.w(self.handy, "Andor")["bewertung"], s["auch"][0]["wert"]); self.assertEqual(B.widersprueche(self.handy.db), [])
 
+    def test_widerspruch_steht_ueberall_gleich_da(self):
+        """Drei Antworten, auf jedem Gerät in anderer Reihenfolge eingetroffen: Die Anzeige muss trotzdem dieselbe sein."""
+        t = Dienst(self.o / "tablet", None); self.alle.append(t); self.sync(self.pc, t)
+        for d, n in zip(self.alle, (9, 4, 6)): self.setz(d, "Andor", bewertung=n); self.setz(d, "Nimona", bewertung=n)
+        holen = lambda a, b: A.holen(a.db, lambda v, n: A.paket(b.db, v, n))
+        holen(self.pc, self.handy); holen(self.pc, t); holen(self.handy, t); holen(self.handy, self.pc); holen(t, self.pc)
+        w = [B.widersprueche(d.db) for d in self.alle]; self.assertEqual(len(w[0]), 2); self.assertEqual(len(w[0][0]["auch"]), 2); self.assertEqual(w[0], w[1]); self.assertEqual(w[0], w[2])
+
     # ---------- falsche Uhren ----------
     def test_spaetere_aenderung_gewinnt_trotz_falscher_uhr(self):
         """Das Handy lebt im Jahr 2037. Der PC ändert danach, im Wissen um den Handystand. Der PC muss gewinnen."""

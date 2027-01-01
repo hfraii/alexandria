@@ -381,9 +381,9 @@ def widersprueche(db) -> list:
         if len({o["wert"] for o in k}) < 2: continue
         g = gewinner(ops)
         x = {"uid": u, "objekt": r["objekt"], "feld": r["feld"], "gilt": json.loads(g["wert"]),
-             "auch": [{"wert": json.loads(o["wert"]), "am": zeit_aus(o["uhr"]), "geraet": o["geraet"]} for o in k if o["wert"] != g["wert"]]}
+             "auch": [{"wert": json.loads(o["wert"]), "am": zeit_aus(o["uhr"]), "geraet": o["geraet"]} for o in sorted(k, key=lambda o: (o["uhr"], o["geraet"], o["nr"])) if o["wert"] != g["wert"]]}
         if x not in aus: aus.append(x)
-    return aus
+    return sorted(aus, key=lambda x: (x["uid"], x["objekt"], x["feld"]))      # unabhängig davon, was zuerst ankam
 
 
 def schlichten(db, objekt, uid, feld, wert):
