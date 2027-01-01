@@ -19,7 +19,7 @@ Fundament für die Handy-App und den Abgleich.
 - Der Startkatalog lässt sich jetzt mit neuen Programmversionen ergänzen.
 
 **Android und Repository**
-- App-Projekt mit Chaquopy, Selbsttest und automatischem Bau vorbereitet. Gebaut ist die App noch nicht.
+- App-Projekt mit Chaquopy, Selbsttest und automatischem Bau. Die Probefassung läuft im Emulator, auch offline und nach einem Neustart.
 - Persönliches liegt getrennt in `privat/`, Tests nutzen ein erfundenes Profil, ein Prüfskript wacht darüber.
 
 ## 0.1.1 (1. Januar 2027)

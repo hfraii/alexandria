@@ -22,7 +22,7 @@ python werkzeuge/oberflaeche_pruefen.py     Bedienung in fünf Größen (braucht
 | 3 falsche Uhren, Abbrüche, Wiederholung, Löschen gegen Bearbeiten, alte Backups | `abgleich.py`, `buch.py` | `test_abgleich.py`, dazu 360 Zufallsschritte auf drei Geräten | Logik erledigt, **echte Netzverbindung fehlt** |
 | 4 angenommene Konsumhistorie | Kenntnisstand „genannt“, Nachfrage statt Annahme | `test_buch.py` | erledigt |
 | 4 Synchronfassungen | „wahrscheinlich“ ohne Beleg | `test_buch.py` | Regel erledigt, **die meisten Titel sind weiter unbelegt** |
-| 5 Android-Prototyp | `android/`, `selbsttest.py`, `pruefen.py` | Java gegen Schnittstelle 36 übersetzt, Selbsttest am PC | **nicht gebaut, Verträglichkeit mit Chaquopy nicht bewiesen** |
+| 5 Android-Prototyp | `android/`, `selbsttest.py`, `pruefen.py` | Lauf 53172370489: gebaut, drei Starts im Emulator bestanden | im Emulator bewiesen, **echtes Handy offen** |
 | 6 Repository ohne Persönliches (inzwischen bewusst öffentlich) | `.gitignore`, `repo_pruefen.py`, Hooks, Abläufe | Gegenproben mit eingeschleusten Geheimnissen | geprüft |
 | 7 Theatre kostenlos | `PLAN-AUSBAU.md` 5.2 | Seiten aufgerufen | recherchiert, nicht gebaut |
 | 8 Agora getrennt | `PLAN-AUSBAU.md` 4.2 | | entworfen, nicht gebaut |
@@ -37,7 +37,7 @@ Aus dem ersten Audit lagen nur die beiden in Punkt 4 genannten Themen vor, nicht
 5. **`repo_pruefen.py`** findet Muster und die in `privat/begriffe.txt` genannten Wörter. Auf GitHub fehlt diese Liste, dort greifen nur die Muster. Die Prüfung vor dem Hochladen auf dem eigenen PC ist deshalb die entscheidende.
 6. **Verbindung im Heimnetz** zwischen PC und Handybrowser ist weiterhin unverschlüsselt.
 7. **Papierkorb:** Gelöschtes wird nie endgültig entfernt. Ein „wirklich vergessen“ fehlt.
-8. **Nicht ausgeführt:** `schluessel_erstellen.ps1`, beide GitHub-Abläufe, Gradle-Bau.
+8. **Nicht ausgeführt:** `schluessel_erstellen.ps1` und der Bau mit dauerhafter Signatur.
 
 ## Wo ein Fehler am teuersten wäre
 `buch.bauen`, `buch.gruppen_neu`, `buch._geloescht`, `abgleich.annehmen`, `migration.nach_2`, `sicherung._einsetzen`.

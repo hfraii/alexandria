@@ -1,6 +1,6 @@
 # Android-App
 
-**Stand:** Projekt, Prüfprogramm und automatischer Bau sind geschrieben. **Gebaut und auf einem Gerät gelaufen ist noch nichts**, weil die Entwicklungsumgebung die Server von Google und Maven nicht erreicht. Der Java-Teil übersetzt fehlerfrei gegen die Android-Schnittstelle 36, und der Selbsttest besteht auf dem PC.
+**Stand 1. Januar 2027:** Die Probefassung ist gebaut und hat im Emulator (Android 15, x86_64) alle Prüfungen bestanden: mit Netz, im Flugmodus und nach einem Neustart des Geräts. [Protokoll](https://github.com/hfraii/alexandria/actions/runs/53172370489). **Noch nicht geprüft:** ein echtes Handy und das Aussehen (die Bildschirmfotos liegen im Ergebnis des Laufs).
 
 ## Aufbau
 `MainActivity.java` startet `alexandria.android.starten()` im selben Prozess und zeigt die vorhandene Oberfläche in einer WebView. Der Kern hört nur auf 127.0.0.1 und verlangt ein Geheimnis, das bei jedem Start neu entsteht. Andere Apps auf dem Handy bekommen „Kein Zugang“.
@@ -23,6 +23,8 @@
 | Kernlogik | Empfehlung mit Zeitmessung, Abgleich zweier Bestände |
 
 Nicht abgedeckt: Verhalten deines Handymodells, Akkuregeln des Herstellers, echte Online-Quellen. Das zeigt erst die Probe auf deinem Gerät.
+
+Die Probefassung trägt bei jedem Bau einen anderen Wegwerfschlüssel. Eine neue lässt sich nicht über die alte installieren, sie muss vorher deinstalliert werden, und dabei gehen ihre Daten verloren. Deshalb ist sie nur zum Ausprobieren.
 
 ## Signaturschlüssel
 Er beweist Android, dass eine neue Version vom selben Absender kommt. Geht er verloren, lässt sich die App nur noch neu installieren. Exportiere dann vorher deine Daten.
