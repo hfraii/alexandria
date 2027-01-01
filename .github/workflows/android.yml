@@ -47,7 +47,7 @@ jobs:
           set +o pipefail; yes | sdkmanager --licenses > /dev/null; set -o pipefail
           sdkmanager --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
           echo no | avdmanager create avd -n pruefung -k "system-images;android-35;google_apis;x86_64" -d pixel_6
-          emulator -avd pruefung -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator -avd pruefung -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           sleep 10; pgrep -f "avd pruefung" > /dev/null || { echo "Der Emulator ist nicht gestartet"; false; }
           timeout 300 adb wait-for-device
           timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
