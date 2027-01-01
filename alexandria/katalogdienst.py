@@ -87,7 +87,11 @@ class Aufgabe:
     def _lauf(self, was):
         try: self.stand["ergebnis"] = getattr(self, was)()
         except Exception as f: self.stand["fehler"].append(str(f))
-        finally: self.stand["laeuft"] = False
+        finally:
+            if self.fund:
+                try: self.fund.merke("lauf:" + was, {"fehler": self.stand["fehler"][:5], "fertig": self.stand["fertig"], "gesamt": self.stand["gesamt"]})      # bleibt lesbar, auch wenn die Meldung längst weg ist
+                except Exception as f: print("Protokoll:", f)
+            self.stand["laeuft"] = False
 
     def ergaenzen(self) -> dict:
         """Sucht Cover und Angaben. Eindeutige Treffer werden übernommen, der Rest bleibt unangetastet.

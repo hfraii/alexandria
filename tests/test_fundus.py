@@ -89,7 +89,7 @@ class Abfragen(unittest.TestCase):
 wd:Q11424 rdfs:label "film"@en , "Film"@de . wd:Q7889 rdfs:label "something else"@en .
 wd:Q1 wdt:P31 wd:Q11424 ; wikibase:sitelinks 50 ; wdt:P577 "2014-05-01T00:00:00Z"^^xsd:dateTime , "2016-01-01T00:00:00Z"^^xsd:dateTime ; wdt:P136 wd:Q1001 ; wdt:P364 wd:Q1860 ; wdt:P4947 "77" ; wdt:P345 "tt1" ; wdt:P155 wd:Q5 ; rdfs:label "Sternenfall"@de , "Starfall"@en , "Caída"@es ; wdt:P1476 "Starfall"@en ;
   p:P2047 [ psv:P2047 [ wikibase:quantityAmount "120"^^xsd:decimal ; wikibase:quantityUnit wd:Q7727 ] ] , [ psv:P2047 [ wikibase:quantityAmount "7200"^^xsd:decimal ; wikibase:quantityUnit wd:Q11574 ] ] .
-wd:Q2 wdt:P31 wd:Q11424 ; wikibase:sitelinks 80 ; wdt:P577 "2013-05-01T00:00:00Z"^^xsd:dateTime . wd:Q3 wdt:P31 wd:Q11424 ; wikibase:sitelinks 2 ; wdt:P577 "2014-05-01T00:00:00Z"^^xsd:dateTime .
+wd:Q4 wdt:P31 wd:Q11424 ; wikibase:sitelinks 99 ; wdt:P577 "1982-05-01T00:00:00Z"^^xsd:dateTime , "2014-05-01T00:00:00Z"^^xsd:dateTime . wd:Q2 wdt:P31 wd:Q11424 ; wikibase:sitelinks 80 ; wdt:P577 "2013-05-01T00:00:00Z"^^xsd:dateTime . wd:Q3 wdt:P31 wd:Q11424 ; wikibase:sitelinks 2 ; wdt:P577 "2014-05-01T00:00:00Z"^^xsd:dateTime .
 <https://de.wikipedia.org/wiki/Sternenfall_(Film)> schema:about wd:Q1 ; schema:isPartOf <https://de.wikipedia.org/> ; schema:name "Sternenfall (Film)"@de .
 wd:Q1001 rdfs:label "science fiction film"@en , "Science-Fiction-Film"@de . wd:Q1860 rdfs:label "English"@mul ; wdt:P218 "en" .""")
         def holen(s, url, parameter=None, *a, **k): self.fragen += 1; return g.query(parameter["query"]).serialize(format="json")
@@ -113,6 +113,19 @@ wd:Q1001 rdfs:label "science fiction film"@en , "Science-Fiction-Film"@de . wd:Q
         n.clear()
         with mock.patch.object(Wikidata, "holen", tot), self.assertRaises(QuelleFehler): self.q.kennungen(["Q11424"], 1950, 2016, 10, 50)
         self.assertEqual(len(n), 2)      # offline wird nicht immer weiter geteilt
+
+
+    def test_kennung_und_geduld(self):
+        import urllib.error, urllib.request, io, email.message
+        for m in self.m: m.stop()
+        n, pausen = [], []; kopf = email.message.Message(); kopf["Retry-After"] = "7"
+        def oeffnen(r, timeout): 
+            n.append(r)
+            if len(n) == 1: raise urllib.error.HTTPError(r.full_url, 429, "", kopf, None)
+            return io.BytesIO(b'{"results":{"bindings":[]}}')
+        with mock.patch.object(urllib.request, "urlopen", oeffnen), mock.patch.object(Wikidata, "atem", lambda s, x: pausen.append(x)), mock.patch.object(Wikidata, "pause", 0): self.assertEqual(Wikidata().frage("SELECT * {}"), [])
+        self.assertIn(7, pausen); self.assertRegex(n[0].get_header("User-agent"), r"^Alexandria/[\d.]+ \(https://github\.com/\S+\) Python-urllib/3"); self.assertEqual(n[0].full_url, n[1].full_url)
+        for m in self.m: m.start()
 
 
 if __name__ == "__main__": unittest.main()

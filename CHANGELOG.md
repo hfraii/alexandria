@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.4.1 (Vorschau, 1. Januar 2027)
+
+- Der große Katalog lädt jetzt. Die Detailabfrage hing auf Wikidatas neuer Maschine fest, und die Kennung enthielt keine Kontaktadresse
+- Wiederaufführungen machen einen Klassiker nicht mehr zur Neuheit
+- Bleibt das Laden stecken, steht der Grund auf der Seite
+
 ## 0.4.0 (Vorschau, 1. Januar 2027)
 
 **Mehr Werke**

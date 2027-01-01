@@ -312,7 +312,8 @@ class Dienst:
 
     def fundus_stand(self):
         _, s = self.fund.gemerkt("aktualisiert"); z = self.fund.zahl(); a = {x[0] for x in fundus.abschnitte(datetime.now().date())}; fertig = {r["schluessel"] for r in self.fund.alle("SELECT schluessel FROM abschnitt")}
-        return {"zahl": z, "gesamt": sum(z.values()), "stand": s, "abschnitte": len(a), "fertig": len(a & fertig), "frei": "wikidata" in (self.db.hole("quellen_erlaubt") or [])}
+        lauf, am = self.fund.gemerkt("lauf:fundus_holen")
+        return {"lauf": lauf and {**lauf, "am": am}, "zahl": z, "gesamt": sum(z.values()), "stand": s, "abschnitte": len(a), "fertig": len(a & fertig), "frei": "wikidata" in (self.db.hole("quellen_erlaubt") or [])}
 
     def fundus_aufnehmen(self, qid):
         wid = fundus.aufnehmen(self.fund, self.db, str(qid)); w = self.db.eine("SELECT geloescht,uid FROM werk WHERE id=?", wid)

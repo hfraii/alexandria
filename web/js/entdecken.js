@@ -42,10 +42,11 @@ export async function entdecken(ort) {
 
 function katalog(f, lauf, neu) {
   const arten = zustand.start.arten, zahl = n => n.toLocaleString('de-DE');
+  const pech = f.lauf?.fehler.length > 0 && f.fertig < f.abschnitte && h('p', { class: 'huerde' }, `Der letzte Versuch blieb stecken: ${f.lauf.fehler[0]} Was schon da ist, bleibt.`);
   const erklaert = h('p', {}, 'Über 10.000 Filme, Serien, Anime, Manga, Bücher und Spiele aus Wikidata, gemeinfrei und ohne Konto. Danach kannst du ohne Internet darin suchen, und „Ich vermisse dieses Gefühl“ findet mehr. Von diesen Werken sind nur Jahr, Genre und Themen bekannt, keine Einschätzung und kein Cover.');
-  if (!f.gesamt) return [erklaert, f.frei ? h('button', { class: 'haupt', onclick: () => aufgabe('fundus_holen', lauf, neu) }, 'Katalog laden') : freigeben(['wikidata'], 'Der Abruf ist für alle gleich und verrät nichts über dich. Er dauert vermutlich eine halbe bis eine Stunde, läuft im Hintergrund und lässt sich jederzeit anhalten und später fortsetzen.', 'fundus_holen', lauf, neu)];
+  if (!f.gesamt) return [erklaert, pech, f.frei ? h('button', { class: 'haupt', onclick: () => aufgabe('fundus_holen', lauf, neu) }, 'Katalog laden') : freigeben(['wikidata'], 'Der Abruf ist für alle gleich und verrät nichts über dich. Er dauert vermutlich eine halbe bis eine Stunde, läuft im Hintergrund und lässt sich jederzeit anhalten und später fortsetzen.', 'fundus_holen', lauf, neu)];
   return [h('p', {}, `${zahl(f.gesamt)} Werke: `, Object.entries(f.zahl).map(([k, n]) => `${zahl(n)} ${arten[k]}`).join(', '), f.stand && `. Stand ${new Date(f.stand).toLocaleDateString('de-DE')}`, '.'),
-    h('div', { class: 'paare' }, f.fertig < f.abschnitte ? h('button', { class: 'haupt', onclick: () => aufgabe('fundus_holen', lauf, neu) }, 'Weiter laden') : h('button', { class: 'stein', onclick: () => aufgabe('fundus_auffrischen', lauf, neu) }, 'Neueste Jahrgänge auffrischen'), f.fertig < f.abschnitte && h('span', { class: 'meta' }, `${f.fertig} von ${f.abschnitte} Abschnitten geladen`))];
+    pech, h('div', { class: 'paare' }, f.fertig < f.abschnitte ? h('button', { class: 'haupt', onclick: () => aufgabe('fundus_holen', lauf, neu) }, 'Weiter laden') : h('button', { class: 'stein', onclick: () => aufgabe('fundus_auffrischen', lauf, neu) }, 'Neueste Jahrgänge auffrischen'), f.fertig < f.abschnitte && h('span', { class: 'meta' }, `${f.fertig} von ${f.abschnitte} Abschnitten geladen`))];
 }
 
 function imFundus(r, weiter, frei) {

@@ -1,9 +1,10 @@
 from datetime import date, timedelta
 from urllib.parse import quote
-from .basis import Quelle, QuelleFehler
+from .basis import Quelle, QuelleFehler, WIKIMEDIA
 
 
 class Wikipedia(Quelle):
+    kontakt = WIKIMEDIA
     schluessel, name, url = "wikipedia", "Wikipedia-Abrufzahlen", "https://doc.wikimedia.org/analytics-api/"
     lizenz = "CC0, gemeinfrei"
     hinweis = "Für die Agora: welche Artikel täglich am meisten gelesen werden. Alexandria holt die allgemeine Bestenliste und fragt nur zu Titeln nach, die dort stehen. Kein Schlüssel nötig."

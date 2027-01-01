@@ -1,14 +1,17 @@
 """Gemeinsames für alle Online-Quellen: Netzzugriff, Tempolimit, Titelvergleich."""
 from __future__ import annotations
-import json, re, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import json, platform, re, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from .. import __version__
 
 MAX_BYTES = 8 * 1024 * 1024
 
+# Wikimedia verlangt in der Kennung eine Kontaktadresse und sperrt Programme ohne. Hier steht die öffentliche Projektseite, nichts über die Nutzerin
+WIKIMEDIA = "https://github.com/hfraii/alexandria"
+
 
 class QuelleFehler(Exception):
     """Verständliche Meldung für die Oberfläche. `zu_schwer` heißt: kleiner fragen könnte helfen."""
-    def __init__(self, text, zu_schwer=False): super().__init__(text); self.zu_schwer = zu_schwer
+    def __init__(self, text, zu_schwer=False, warten=None): super().__init__(text); self.zu_schwer, self.warten = zu_schwer, warten      # warten: Sekunden, um die die Quelle bittet
 
 
 class Quelle:
@@ -17,6 +20,7 @@ class Quelle:
     pause = 1.0                       # Sekunden zwischen zwei Anfragen
     bild_hosts: tuple[str, ...] = ()  # Cover nur von hier
     braucht_schluessel = False
+    kontakt = "private, lokale Medienbibliothek"      # steht in der Kennung jeder Anfrage
 
     def __init__(self, zugang: str | None = None):
         self.zugang, self._letzte, self._schloss = zugang, 0.0, threading.Lock()
@@ -30,7 +34,7 @@ class Quelle:
     def holen(self, url, parameter=None, koerper=None, kopf=None, frist=15, hoechstens=MAX_BYTES) -> bytes:
         self.warten()
         if parameter: url += ("&" if "?" in url else "?") + urllib.parse.urlencode(parameter)
-        h = {"User-Agent": f"Alexandria/{__version__} (private, lokale Medienbibliothek)", "Accept": "*/*", **(kopf or {})}
+        h = {"User-Agent": f"Alexandria/{__version__} ({self.kontakt}) Python-urllib/{platform.python_version()}", "Accept": "*/*", **(kopf or {})}
         d = None
         if koerper is not None: d, h["Content-Type"] = json.dumps(koerper).encode(), "application/json"
         try:
@@ -38,8 +42,9 @@ class Quelle:
                 b = a.read(hoechstens + 1)
         except urllib.error.HTTPError as f:
             if f.code == 404: return b"null"
-            if f.code == 429: raise QuelleFehler(f"{self.name} bittet um eine Pause. In ein paar Minuten noch einmal versuchen.") from f
+            if f.code == 429: raise QuelleFehler(f"{self.name} bittet um eine Pause. In ein paar Minuten noch einmal versuchen.", warten=int(f.headers.get("Retry-After") or 0) if (f.headers.get("Retry-After") or "").isdigit() else 30) from f
             if f.code == 401: raise QuelleFehler(f"{self.name} lehnt den Zugangsschlüssel ab.") from f
+            if f.code == 403: raise QuelleFehler(f"{self.name} lehnt die Anfrage ab (403).") from f
             raise QuelleFehler(f"{self.name} antwortet mit Fehler {f.code}.", f.code >= 500) from f
         except OSError as f:
             if isinstance(f, TimeoutError) or isinstance(getattr(f, "reason", None), TimeoutError): raise QuelleFehler(f"{self.name} braucht zu lange für die Antwort.", True) from f

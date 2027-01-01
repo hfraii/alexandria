@@ -30,5 +30,5 @@ Sollmenge: Filme 5000, Serien 2800, Spiele 2600, Bücher 3400, Anime 1500, Manga
 
 ## Nicht geprüft
 
-- **Der Abruf gegen das echte Wikidata.** Die Entwicklungsumgebung darf dort nicht hin. Die Abfragen laufen im Test an einem nachgebauten Graphen mit echter SPARQL-Auswertung, aber Dauer und tatsächliche Zahl der Werke zeigt erst der erste Lauf auf dem PC.
+- **Ein vollständiger Lauf gegen das echte Wikidata.** Einzelne Abfragen sind im Browser geprüft (0,1 bis 0,2 s, alle Klassen stimmen). Lehre daraus: kein UNION mit gemeinsamem VALUES davor, das hängt auf der neuen Maschine. Dauer und Zahl der Werke zeigt der erste Lauf auf dem PC.
 - Dasselbe gilt für Abrufzahlen, AniList-Trends, TMDB-Starts und TVmaze-Folgen: nur mit nachgebauten Antworten getestet.
