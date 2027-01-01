@@ -1,0 +1,4 @@
+#!/bin/sh
+# Aktivieren: git config core.hooksPath .githooks
+for p in python3 python py; do command -v $p >/dev/null 2>&1 && exec $p werkzeuge/repo_pruefen.py; done
+echo "Kein Python gefunden, Prüfung nicht möglich."; exit 1

@@ -1,0 +1,48 @@
+plugins { id "com.android.application"; id "com.chaquo.python" }
+
+def wurzel = rootDir.parentFile
+def kern = layout.buildDirectory.dir("kern").get().asFile
+def fassung = (new File(wurzel, "alexandria/__init__.py").text =~ /__version__ = "(\d+)\.(\d+)\.(\d+)"/)[0]
+
+// Nur Programm, neutraler Katalog und Oberfläche. Eine Positivliste, damit nie versehentlich etwas Privates in die App gerät.
+project.sync {
+    from(wurzel) {
+        include "alexandria/**/*.py", "alexandria/_fremd/**", "saat/__init__.py", "saat/merkmale.py", "saat/katalog.json", "saat/werk_ids.json", "web/**"
+        exclude "**/__pycache__/**"
+    }
+    into kern
+}
+
+android {
+    namespace = "app.alexandria"
+    compileSdk = 36
+    defaultConfig {
+        applicationId = "app.alexandria"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = fassung[1].toInteger() * 10000 + fassung[2].toInteger() * 100 + fassung[3].toInteger()
+        versionName = "${fassung[1]}.${fassung[2]}.${fassung[3]}"
+        ndk { abiFilters "arm64-v8a", "x86_64" }
+    }
+    signingConfigs {
+        dauerhaft {
+            def datei = System.getenv("ALEXANDRIA_SCHLUESSEL")
+            if (datei) { storeFile = file(datei); storeType = "PKCS12"; storePassword = System.getenv("ALEXANDRIA_PASSWORT"); keyAlias = System.getenv("ALEXANDRIA_ALIAS"); keyPassword = System.getenv("ALEXANDRIA_PASSWORT") }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix = ".probe"; resValue "string", "app_name", "Alexandria Probe" }
+        release {
+            resValue "string", "app_name", "Alexandria"
+            // Ohne Schlüssel entsteht eine unsignierte Datei. Nie still mit einem Probeschlüssel signieren.
+            signingConfig = System.getenv("ALEXANDRIA_SCHLUESSEL") ? signingConfigs.dauerhaft : null
+        }
+    }
+    buildFeatures { resValues = true }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+}
+
+chaquopy {
+    defaultConfig { version = "3.13" }
+    sourceSets { main { srcDirs = [kern] } }
+}

@@ -1,0 +1,84 @@
+# Baut die App. Nur auf Knopfdruck oder bei einer Versionsmarke, damit das kostenlose Kontingent reicht.
+name: Android
+on:
+  workflow_dispatch:
+    inputs:
+      art: { type: choice, options: [probe, fertig], default: probe, description: "probe: bauen und im Emulator prüfen. fertig: zusätzlich dauerhaft signiert" }
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+concurrency: { group: android, cancel-in-progress: true }
+env: { GRADLE_VERSION: "8.13", GRADLE_SUMME: 20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78 }
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - &holen
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - &java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: "17" }
+      - &python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: "3.13" }
+      - &vorher
+        name: Datenschutz und Tests
+        run: python werkzeuge/repo_pruefen.py && python -m unittest
+      - &gradle
+        name: Gradle holen und Prüfsumme vergleichen
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/gradle.zip" "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip"
+          echo "$GRADLE_SUMME  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-$GRADLE_VERSION/bin" >> "$GITHUB_PATH"
+      - run: gradle -p android :app:assembleDebug --no-daemon --stacktrace
+      - &inhalt
+        name: Inhalt der App prüfen
+        run: find android/app/build/outputs/apk -name '*.apk' -print0 | xargs -0 -n1 python werkzeuge/repo_pruefen.py --apk
+      - name: Im Emulator prüfen (Kern, WebView, offline, Neustart)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          W="$ANDROID_HOME/cmdline-tools/latest/bin"; export PATH="$W:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          set +o pipefail; yes | sdkmanager --licenses > /dev/null; set -o pipefail
+          sdkmanager --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /dev/null
+          echo no | avdmanager create avd -n pruefung -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+          emulator -avd pruefung -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          python android/pruefen.py android/app/build/outputs/apk/debug/app-debug.apk
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: alexandria-probe, retention-days: 5, if-no-files-found: warn, path: "android/app/build/outputs/apk/debug/*.apk\npruefergebnis/" }
+
+  fertig:
+    needs: probe
+    if: github.event_name == 'push' || inputs.art == 'fertig'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - *holen
+      - *java
+      - *python
+      - *vorher
+      - *gradle
+      - name: Bauen und dauerhaft signieren
+        env:
+          SCHLUESSEL: ${{ secrets.ALEXANDRIA_SCHLUESSEL_BASE64 }}
+          ALEXANDRIA_PASSWORT: ${{ secrets.ALEXANDRIA_PASSWORT }}
+          ALEXANDRIA_ALIAS: alexandria
+          ALEXANDRIA_FINGERABDRUCK: ${{ vars.ALEXANDRIA_FINGERABDRUCK }}
+        run: |
+          test -n "$SCHLUESSEL" || { echo "Der Signaturschlüssel ist noch nicht hinterlegt, siehe docs/ANDROID.md"; exit 1; }
+          export ALEXANDRIA_SCHLUESSEL="$RUNNER_TEMP/alexandria.p12"
+          trap 'rm -f "$ALEXANDRIA_SCHLUESSEL"' EXIT
+          umask 077; printf %s "$SCHLUESSEL" | base64 -d > "$ALEXANDRIA_SCHLUESSEL"
+          gradle -p android :app:assembleRelease --no-daemon
+          APK=$(ls android/app/build/outputs/apk/release/app-release.apk)
+          IST=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          echo "Fingerabdruck der Signatur: $IST"
+          test "$(echo "$ALEXANDRIA_FINGERABDRUCK" | tr -d ': ' | tr A-F a-f)" = "$IST" || { echo "Falscher Schlüssel: Diese App ließe sich nicht über die alte installieren."; exit 1; }
+      - *inhalt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: alexandria, retention-days: 14, path: android/app/build/outputs/apk/release/app-release.apk }

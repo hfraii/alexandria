@@ -1,0 +1,29 @@
+# Persönliches: nie ins Repository. Zusätzlich wacht werkzeuge/repo_pruefen.py.
+/privat/
+/daten/
+/Alexandria_*.json
+/docs/PLAN-AUSBAU.md
+Alexandria-Export*.json
+*.db
+*.db-*
+*.teil
+# Zugänge und Schlüssel
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+.env*
+local.properties
+# Erzeugtes
+/laufzeit/
+/laufzeit.neu/
+__pycache__/
+*.pyc
+.gradle/
+build/
+/pruefergebnis/
+*.apk
+*.aab
+_paket.zip

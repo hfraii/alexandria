@@ -1,0 +1,51 @@
+{
+ "profil": "Testperson",
+ "version": 1,
+ "stand": "2000-01-01",
+ "region": "DE",
+ "ziel": "Nur zum Testen",
+ "selbstauskunft": {
+  "allgemein": [
+   "Erfundene Aussage eins.",
+   "Erfundene Aussage zwei."
+  ]
+ },
+ "beispiele": {
+  "positiv": [
+   "Mindhunter",
+   "Severance",
+   "Sammelname"
+  ],
+  "gegenbeispiele": {
+   "Inception": "erfundener Grund",
+   "Game of Thrones": "erfundener Grund"
+  },
+  "dynamiken": [
+   "Erfundene Dynamik."
+  ]
+ },
+ "hypothesen_zum_testen": [
+  "Erfundene Hypothese."
+ ],
+ "watchlist": {
+  "titel": [
+   {
+    "titel": "Andor",
+    "zuordnung_pruefen": false
+   },
+   {
+    "titel": "Cowboy Bebop",
+    "zuordnung_pruefen": true
+   },
+   {
+    "titel": "Ein Titel, den es nicht gibt",
+    "zuordnung_pruefen": true
+   }
+  ]
+ },
+ "vorschlag_fuer_claude": {
+  "auswahl": [
+   "Erfundener Vorschlag."
+  ]
+ }
+}

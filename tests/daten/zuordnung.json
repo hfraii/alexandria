@@ -1,0 +1,227 @@
+{
+ "format": "alexandria-zuordnung",
+ "version": 1,
+ "stufen": {
+  "sf": [
+   "mag",
+   "Erfundener Beleg 0"
+  ],
+  "fantasy": [
+   "hypothese",
+   "Erfundener Beleg 1"
+  ],
+  "dark_fantasy": [
+   "stoert_stark",
+   "Erfundener Beleg 2"
+  ],
+  "politik": [
+   "stoert",
+   "Erfundener Beleg 3"
+  ],
+  "alt_geschichte": [
+   "zieht_stark",
+   "Erfundener Beleg 4"
+  ],
+  "kulturen": [
+   "neutral",
+   "Erfundener Beleg 5"
+  ],
+  "piraten": [
+   "neutral",
+   "Erfundener Beleg 6"
+  ],
+  "entdeckung": [
+   "stoert_stark",
+   "Erfundener Beleg 7"
+  ],
+  "technik": [
+   "hypothese",
+   "Erfundener Beleg 8"
+  ],
+  "magie_kosten": [
+   "zieht_stark",
+   "Erfundener Beleg 9"
+  ],
+  "konflikt_nah": [
+   "neutral",
+   "Erfundener Beleg 10"
+  ],
+  "lore_last": [
+   "zieht_stark",
+   "Erfundener Beleg 11"
+  ],
+  "action": [
+   "hypothese",
+   "Erfundener Beleg 12"
+  ],
+  "zombies": [
+   "neutral",
+   "Erfundener Beleg 13"
+  ],
+  "survival": [
+   "stoert_stark",
+   "Erfundener Beleg 14"
+  ],
+  "horror": [
+   "neutral",
+   "Erfundener Beleg 15"
+  ],
+  "ermittlung": [
+   "stoert_stark",
+   "Erfundener Beleg 16"
+  ],
+  "medizin": [
+   "stoert_stark",
+   "Erfundener Beleg 17"
+  ],
+  "wettkampf": [
+   "zieht_stark",
+   "Erfundener Beleg 18"
+  ],
+  "leicht": [
+   "stoert",
+   "Erfundener Beleg 19"
+  ],
+  "monumental": [
+   "neutral",
+   "Erfundener Beleg 20"
+  ],
+  "extravagant": [
+   "mag",
+   "Erfundener Beleg 21"
+  ],
+  "orient_architektur": [
+   "stoert_stark",
+   "Erfundener Beleg 22"
+  ],
+  "stil": [
+   "mag",
+   "Erfundener Beleg 23"
+  ],
+  "bunt": [
+   "zieht_stark",
+   "Erfundener Beleg 24"
+  ],
+  "naturpanorama": [
+   "mag",
+   "Erfundener Beleg 25"
+  ],
+  "situationskomik": [
+   "stoert",
+   "Erfundener Beleg 26"
+  ],
+  "figuren_reibung": [
+   "stoert",
+   "Erfundener Beleg 27"
+  ],
+  "flacher_humor": [
+   "neutral",
+   "Erfundener Beleg 28"
+  ],
+  "provokation": [
+   "mag",
+   "Erfundener Beleg 29"
+  ],
+  "ebenbuertig": [
+   "hypothese",
+   "Erfundener Beleg 30"
+  ],
+  "chemie": [
+   "stoert",
+   "Erfundener Beleg 31"
+  ],
+  "romantasy": [
+   "zieht_stark",
+   "Erfundener Beleg 32"
+  ],
+  "romanze_dominant": [
+   "stoert",
+   "Erfundener Beleg 33"
+  ],
+  "looten": [
+   "mag",
+   "Erfundener Beleg 34"
+  ],
+  "diplomatie": [
+   "neutral",
+   "Erfundener Beleg 35"
+  ],
+  "begleiter": [
+   "zieht_stark",
+   "Erfundener Beleg 36"
+  ],
+  "builds": [
+   "mag",
+   "Erfundener Beleg 37"
+  ],
+  "konsequenzen": [
+   "mag",
+   "Erfundener Beleg 38"
+  ],
+  "epische_musik": [
+   "zieht_stark",
+   "Erfundener Beleg 39"
+  ],
+  "trist": [
+   "stoert_stark",
+   "Erfundener Beleg 40"
+  ],
+  "distanz": [
+   "zieht_stark",
+   "Erfundener Beleg 41"
+  ],
+  "abstossend": [
+   "zieht_stark",
+   "Erfundener Beleg 42"
+  ],
+  "verschenkt": [
+   "mag",
+   "Erfundener Beleg 43"
+  ],
+  "komfort": [
+   "zieht_stark",
+   "Erfundener Beleg 44"
+  ],
+  "kompetenz": [
+   "mag",
+   "Erfundener Beleg 45"
+  ],
+  "freiheit": [
+   "hypothese",
+   "Erfundener Beleg 46"
+  ],
+  "ideologie_verbuendete": [
+   "zieht_stark",
+   "Erfundener Beleg 47"
+  ],
+  "kulturmusik": [
+   "neutral",
+   "Erfundener Beleg 48"
+  ]
+ },
+ "beispiele": {
+  "Sammelname": [
+   "Dune: Part One",
+   "Dune: Part Two"
+  ]
+ },
+ "gegen": {
+  "Game of Thrones": "negativ"
+ },
+ "gemischt_extra": {},
+ "erwaehnt": {
+  "Bridgerton": "positiv"
+ },
+ "komfort": [
+  "Thor: Tag der Entscheidung",
+  "Mindhunter"
+ ],
+ "watchlist": {
+  "Cowboy Bebop": [
+   "Cowboy Bebop",
+   [
+    "Cowboy Bebop (Realserie)"
+   ]
+  ]
+ }
+}
