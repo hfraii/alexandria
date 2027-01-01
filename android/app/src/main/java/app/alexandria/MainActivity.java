@@ -46,7 +46,8 @@ public class MainActivity extends Activity {
                 android.graphics.Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
                 v.setPadding(s.left, s.top, s.right, s.bottom);
             } else v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom());
-            return i;
+            // Verbraucht melden, sonst rechnet die Seite den Rand der Systemleiste ein zweites Mal ein
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : i.consumeSystemWindowInsets();
         });
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::zurueck);
         hinweis("Alexandria wird geöffnet.");

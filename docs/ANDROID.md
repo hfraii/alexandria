@@ -1,6 +1,6 @@
 # Android-App
 
-**Stand 1. Januar 2027:** Die Probefassung ist gebaut und hat im Emulator (Android 15, x86_64) alle Prüfungen bestanden: mit Netz, im Flugmodus und nach einem Neustart des Geräts. [Protokoll](https://github.com/hfraii/alexandria/actions/runs/53172370489). **Noch nicht geprüft:** ein echtes Handy und das Aussehen (die Bildschirmfotos liegen im Ergebnis des Laufs).
+**Stand 1. Januar 2027:** Die Probefassung ist gebaut und hat im Emulator (Android 15, x86_64) alle Prüfungen bestanden: mit Netz, im Flugmodus und nach einem Neustart des Geräts. [Protokoll](https://github.com/hfraii/alexandria/actions/runs/53172370489). Auf einem echten Handy startet sie und zeigt die Halle. **Dort noch nicht geprüft:** Offlinebetrieb, Import und Neustart.
 
 ## Aufbau
 `MainActivity.java` startet `alexandria.android.starten()` im selben Prozess und zeigt die vorhandene Oberfläche in einer WebView. Der Kern hört nur auf 127.0.0.1 und verlangt ein Geheimnis, das bei jedem Start neu entsteht. Andere Apps auf dem Handy bekommen „Kein Zugang“.

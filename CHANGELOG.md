@@ -20,6 +20,7 @@ Fundament für die Handy-App und den Abgleich.
 
 **Android und Repository**
 - App-Projekt mit Chaquopy, Selbsttest und automatischem Bau. Die Probefassung läuft im Emulator, auch offline und nach einem Neustart.
+- Halle im Hochformat: Das Tor steht frei über dem Text, die Leiste unten ist lesbar und ohne Leerraum.
 - Persönliches liegt getrennt in `privat/`, Tests nutzen ein erfundenes Profil, ein Prüfskript wacht darüber.
 
 ## 0.1.1 (1. Januar 2027)

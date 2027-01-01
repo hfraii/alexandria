@@ -22,7 +22,7 @@ python werkzeuge/oberflaeche_pruefen.py     Bedienung in fünf Größen (braucht
 | 3 falsche Uhren, Abbrüche, Wiederholung, Löschen gegen Bearbeiten, alte Backups | `abgleich.py`, `buch.py` | `test_abgleich.py`, dazu 360 Zufallsschritte auf drei Geräten | Logik erledigt, **echte Netzverbindung fehlt** |
 | 4 angenommene Konsumhistorie | Kenntnisstand „genannt“, Nachfrage statt Annahme | `test_buch.py` | erledigt |
 | 4 Synchronfassungen | „wahrscheinlich“ ohne Beleg | `test_buch.py` | Regel erledigt, **die meisten Titel sind weiter unbelegt** |
-| 5 Android-Prototyp | `android/`, `selbsttest.py`, `pruefen.py` | Lauf 53172370489: gebaut, drei Starts im Emulator bestanden | im Emulator bewiesen, **echtes Handy offen** |
+| 5 Android-Prototyp | `android/`, `selbsttest.py`, `pruefen.py` | Lauf 53172370489: gebaut, drei Starts im Emulator bestanden | im Emulator bewiesen, Start auf echtem Handy bestätigt |
 | 6 Repository ohne Persönliches (inzwischen bewusst öffentlich) | `.gitignore`, `repo_pruefen.py`, Hooks, Abläufe | Gegenproben mit eingeschleusten Geheimnissen | geprüft |
 | 7 Theatre kostenlos | `PLAN-AUSBAU.md` 5.2 | Seiten aufgerufen | recherchiert, nicht gebaut |
 | 8 Agora getrennt | `PLAN-AUSBAU.md` 4.2 | | entworfen, nicht gebaut |

@@ -128,7 +128,8 @@ dialog.tafel{color:inherit;background:#0f1115;border:1px solid var(--neonmatt);p
 @media(max-width:46rem){
   :root{--unten:calc(4.1rem + env(safe-area-inset-bottom))}
   .kopf{padding-top:.8rem}nav{position:fixed;inset:auto 0 0;background:#0c0e11;border-top:1px solid var(--linie);gap:0;padding:0 .2rem env(safe-area-inset-bottom);height:var(--unten)}
-  nav a{flex:1;display:grid;justify-items:center;align-content:center;gap:.15rem;font-size:.94rem;line-height:1;border:0;border-top:3px solid transparent;color:var(--staub);text-shadow:none;min-width:0}nav a[aria-current]{color:var(--neon);box-shadow:none}
+  nav a{flex:1;display:grid;justify-items:center;align-content:center;gap:.25rem;font-size:.78rem;line-height:1.1;border:0;border-top:3px solid transparent;color:var(--staub);text-shadow:none;min-width:0}nav a[aria-current]{color:var(--neon);box-shadow:none}
+  nav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:2px}
   nav svg{display:block;width:1.55rem;height:1.55rem;fill:none;stroke:currentColor;stroke-width:1.5}
   .seite{padding-top:4.8rem}.vorschlaege{padding-top:4.8rem}.werk{grid-template-columns:1fr}.saeule{position:static;grid-template-columns:9.5rem 1fr;align-items:end}.saeule .stele{grid-row:span 2}
   .karte,.karte.favorit,.z1 .karte{grid-template-columns:8.6rem 1fr;gap:.9rem 1.1rem}.karte .worte{display:contents}.karte .worte>*{grid-column:1/-1}.karte .worte>.kopfworte{grid-column:2;align-self:end}.worte h2,.favorit .worte h2{font-size:1.55rem}.karte.weg{grid-template-columns:1fr}.taten>*{flex:1 1 auto}
@@ -137,7 +138,7 @@ dialog.tafel{color:inherit;background:#0f1115;border:1px solid var(--neonmatt);p
   .kandidat{display:grid}.klaeren{margin-inline:calc(var(--rand)*-.3)}.entertain{width:100%;max-width:22rem;padding-inline:1rem}
 }
 @media(max-aspect-ratio:4/5){
-  .raum{--b:max(100vw,(100dvh - var(--unten))/2,17rem);height:calc(var(--b)*2);bottom:auto;top:0;transform:translate(-50%,-4%)}
+  .raum{--b:max(100vw,(100dvh - var(--unten))*.58,17rem);height:calc(var(--b)*2);bottom:auto;top:0;transform:translate(-50%,-30.7%);mask-image:linear-gradient(#000 72%,transparent 96%);-webkit-mask-image:linear-gradient(#000 72%,transparent 96%)}
   .fluegel.links{clip-path:var(--hoch-l)}.fluegel.rechts{clip-path:var(--hoch-r)}.offen .links picture{transform:translateX(calc(var(--b)*-.19))}.offen .rechts picture{transform:translateX(calc(var(--b)*.19))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
