@@ -52,9 +52,12 @@ jobs:
           timeout 300 adb wait-for-device
           timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           python android/pruefen.py android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Ergebnis flach ablegen, damit die App-Datei sofort zu sehen ist
+        if: always()
+        run: mkdir -p ergebnis && cp android/app/build/outputs/apk/debug/app-debug.apk ergebnis/Alexandria-Probe.apk; cp pruefergebnis/* ergebnis/ || true
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: alexandria-probe, retention-days: 5, if-no-files-found: warn, path: "android/app/build/outputs/apk/debug/*.apk\npruefergebnis/" }
+        with: { name: alexandria-probe, retention-days: 5, if-no-files-found: warn, path: ergebnis/ }
 
   fertig:
     needs: probe
