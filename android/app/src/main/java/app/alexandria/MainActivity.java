@@ -30,6 +30,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final String TAG = "ALEXANDRIA";
     private static final int WAEHLEN = 1, SPEICHERN = 2;
+    private static boolean geprueft;      // Android darf das Fenster jederzeit neu aufbauen, der Selbsttest soll trotzdem nur einmal je Start laufen
     private FrameLayout rahmen;
     private WebView netz;
     private String adresse, keks, ladeAdresse;
@@ -54,7 +55,8 @@ public class MainActivity extends Activity {
             try {
                 String ordner = getFilesDir().getAbsolutePath();
                 com.chaquo.python.PyObject kern = Python.getInstance().getModule("alexandria.android");
-                if (probe) melden("SELBSTTEST", kern.callAttr("selbsttest", ordner).toString());
+                boolean erster; synchronized (MainActivity.class) { erster = !geprueft; geprueft = true; }
+                if (probe && erster) melden("SELBSTTEST", kern.callAttr("selbsttest", ordner).toString());
                 JSONObject s = new JSONObject(kern.callAttr("starten", ordner).toString());
                 runOnUiThread(() -> zeigen(s, probe));
             } catch (Throwable f) {

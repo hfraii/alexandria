@@ -11,13 +11,22 @@ def adb(*a, roh=False, muss=True):
     return r.stdout if roh else r.stdout.decode(errors="replace")
 
 
+def meldung(log, was):
+    """Die letzte vollständige Meldung. Wird das Fenster neu aufgebaut, steht sie mehrfach im Protokoll."""
+    fertig, teile = None, []
+    for z in log.splitlines():
+        if z.startswith(f"{was} ENDE"): fertig, teile = "".join(teile), []
+        elif m := re.match(rf"{was} (\d+) (.*)$", z): teile = [m[2]] if m[1] == "0" else [*teile, m[2]]
+    return json.loads(fertig) if fertig else None
+
+
 def lauf(name):
     adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", f"{PAKET}/app.alexandria.MainActivity", "--ez", "selbsttest", "true"); ende = time.time() + 240; aus = {}
     while time.time() < ende:
         log = adb("logcat", "-d", "-v", "raw", "-s", "ALEXANDRIA:*", "AndroidRuntime:E")
         if "FATAL EXCEPTION" in log or "Start fehlgeschlagen" in log: sys.exit(log[-6000:])
         for was in ("SELBSTTEST", "OBERFLAECHE"):
-            if f"{was} ENDE" in log: aus[was] = json.loads("".join(t for _, t in sorted((int(n), t) for n, t in re.findall(rf"^{was} (\d+) (.*)$", log, re.M))))
+            if (m := meldung(log, was)) is not None: aus[was] = m
         if len(aus) == 2: break
         time.sleep(3)
     else: sys.exit(f"{name}: keine Antwort\n" + adb("logcat", "-d", "-t", "400"))
