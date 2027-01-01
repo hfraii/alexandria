@@ -6,6 +6,25 @@ W = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(W))
 from playwright.sync_api import sync_playwright
 from alexandria.dienst import Dienst
 from alexandria.server import Verbund
+from datetime import date, timedelta
+from alexandria import agora, fundus, termine, theater
+from tests.welt import Welt, gross
+from tests.test_agora import Trends, Wiki, ani
+from tests.test_fundus import KLEIN
+from tests.test_theater import KINO
+
+
+def fuellen(d):
+    """Erfundene Daten für die Seiten, die sonst das Netz brauchen."""
+    st = lambda: {"fertig": 0, "gesamt": 0, "fehler": []}; nie = lambda: False; h = date.today()
+    fundus.sammeln(d.fund, Welt({**gross(900), **KLEIN}), st(), nie)
+    agora.holen(d.db, d.fund, [Wiki({"de": {"Sternenfall (Film)": 900, "Dark (Fernsehserie)": 800}, "en": {"Starfall (film)": 700}}, {"Sternenfall (Film)": lambda i: 40000 if i < 7 else 9000, "Dark (Fernsehserie)": lambda i: 5100, "Starfall (film)": lambda i: 50}),
+                               Trends("anilist", [ani("Ein sehr langer erfundener Titel für die Breite", {10: 5000, 100: 9000}, schnitt=68), ani("Sternenfall", {80: 500}, art="film", jahr=2014, kennung="901")])], st(), nie)
+    d.einstellen({"kinos": [KINO, {"name": "Ohne Feed", "ort": "Musterstadt", "link": "https://kino.example/2", "feed": None}]}); t = h + timedelta(days=3)
+    feed = f"<rss><channel><item><title>Nimona</title><link>https://kino.example/n</link><description>&lt;table&gt;&lt;tr&gt;&lt;td&gt;{t:%d.%m.}&lt;/td&gt;&lt;td&gt;20:30 Uhr&lt;/td&gt;&lt;td&gt;OmU &lt;a href='https://kino.example/t'&gt;Karten&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</description></item></channel></rss>".encode()
+    theater.holen(d.db, d.fund, type("Q", (), {"feed": lambda s, u: feed})(), st(), nie)
+    termine.anlegen(d.db, {"art": "vorstellung", "titel": "Heutige Vorstellung", "datum": f"{h}T23:59", "text": "Testlichtspiele"})
+    d.fund.merke("kommend", [{"schluessel": "tvmaze:7", "art": "folge", "titel": "Andor", "datum": str(t), "text": "Staffel 3, Folge 1", "url": None, "quelle": "tvmaze", "werk": None, "stand": str(h)}])
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", args=["--no-proxy-server"])
     for name, groesse, handy in (("pc", (1440, 860), False), ("laptop", (1280, 640), False), ("handy", (412, 892), True), ("klein", (360, 640), True), ("tablet", (820, 1180), True)):
@@ -38,7 +57,19 @@ with sync_playwright() as p:
         g.goto(u + "#/geschmack"); g.locator("summary").first.click(); g.locator(".stufen button").first.click(); g.wait_for_timeout(300); assert d.db.eine("SELECT COUNT(*) n FROM merkmal WHERE eigen IS NOT NULL")["n"] == 1
         g.goto(u + "#/optionen"); g.get_by_role("button", name="Netflix").click(); g.wait_for_timeout(300); assert d.db.hole("anbieter") == ["Netflix"]
         g.get_by_role("button", name="Jetzt sichern").click(); g.wait_for_timeout(500)
-        for s in ("", f"werk/{i}", "bibliothek", "entdecken", "geschmack", "optionen", "klaeren"):
+        # Ausbau: erst leer, dann mit Daten
+        for s in ("agora", "theater", "anstehend", "gefuehl"): g.goto(u + "#/" + s); g.wait_for_selector(".seite h1"); g.wait_for_timeout(150)
+        assert d.db.hole("quellen_erlaubt") == []; fuellen(d)
+        q = d.db.eine("SELECT id FROM werk WHERE titel='Arcane'")["id"]; g.goto(u + f"#/werk/{q}"); g.get_by_role("link", name="Ich vermisse dieses Gefühl").click(); g.wait_for_selector(".funde li")
+        assert g.locator(".gruppe .marke[aria-pressed=true]").count() == 3; vor = g.locator(".treffwerke").inner_text(); g.locator(".gefuehlwahl > .gruppe .marke[aria-pressed=false]").first.click(); g.wait_for_function("v=>document.querySelector('.treffwerke').innerText!==v", arg=vor)
+        g.screenshot(path=f"/tmp/s_{name}_gefuehl.png", full_page=True); g.locator(".funde button").first.click(); g.get_by_text("steht auf der Watchlist.").first.wait_for()
+        g.goto(u + f"#/werk/{q}"); g.get_by_role("button", name="Berichtigen", exact=True).click(); g.locator(".deuten li").first.get_by_role("button", name="trifft nicht zu").click(); g.locator("dialog").get_by_role("button", name="Speichern").click(); g.wait_for_timeout(400); assert d.db.eine("SELECT COUNT(*) n FROM aenderung WHERE objekt='deutung'")["n"] == 1
+        g.goto(u + "#/agora"); g.wait_for_selector(".gespraech li"); g.screenshot(path=f"/tmp/s_{name}_agora.png", full_page=True); g.get_by_role("button", name="Ich will mitreden können").click(); g.wait_for_selector(".einstieg")
+        g.goto(u + "#/theater"); g.wait_for_selector(".zeiten li"); g.screenshot(path=f"/tmp/s_{name}_theater.png", full_page=True); g.get_by_role("button", name="Merken", exact=True).click(); g.get_by_text("Gemerkt für").wait_for(); assert d.db.eine("SELECT COUNT(*) n FROM termin")["n"] == 2
+        g.goto(u + "#/anstehend"); g.wait_for_selector(".starts li"); g.get_by_role("button", name="Erinnern", exact=True).click(); g.wait_for_timeout(400); g.screenshot(path=f"/tmp/s_{name}_anstehend.png", full_page=True); assert d.db.eine("SELECT COUNT(*) n FROM termin")["n"] == 3
+        g.goto(u + "#/entdecken"); g.wait_for_selector(".gaenge"); g.screenshot(path=f"/tmp/s_{name}_entdecken.png"); g.get_by_label("Titel", exact=True).fill("sternenfall"); g.get_by_label("Art", exact=True).select_option("film"); g.get_by_role("button", name="Suchen", exact=True).click(); g.locator(".treffer button").first.click(); g.wait_for_selector(".werktext h1")
+        g.goto(u + "#/optionen"); g.reload(); g.goto(u + "#/"); g.get_by_text("Heute: Heutige Vorstellung").wait_for(); g.wait_for_timeout(700); g.screenshot(path=f"/tmp/s_{name}_halle2.png")
+        for s in ("", f"werk/{i}", "bibliothek", "entdecken", "geschmack", "optionen", "klaeren", "agora", "theater", "anstehend", "gefuehl", f"gefuehl/{q}"):
             g.goto(u + "#/" + s); g.wait_for_timeout(350); ueber = g.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth"); assert ueber <= 0, (name, s, ueber)
         fehler = [f for f in fehler if "favicon" not in f]; assert not fehler, fehler
         print("ok", name); c.close(); v.pc.shutdown()

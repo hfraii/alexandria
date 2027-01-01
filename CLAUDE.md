@@ -3,7 +3,7 @@
 Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfläche, Code und Dokumenten: Deutsch. Arbeite nur in diesem Ordner.
 
 ## Zuerst lesen
-`docs/ARCHITEKTUR.md`, `docs/DESIGN.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ABGLEICH.md`, `docs/ANDROID.md`, `docs/PLAN-AUSBAU.md`, `docs/AUDIT.md`, `ROADMAP.md`.
+`docs/ARCHITEKTUR.md`, `docs/DESIGN.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ABGLEICH.md`, `docs/ANDROID.md`, `docs/PLAN-AUSBAU.md`, `docs/AUDIT.md`, `docs/QUELLEN.md`, `docs/GESCHMACK.md`, `docs/AGORA.md`, `ROADMAP.md`.
 
 ## Befehle
 - Start: `python starten.py --ohne-browser --daten /tmp/probe` (nie mit `daten/` testen, dort liegen echte Daten)
@@ -12,7 +12,7 @@ Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfl
 - Selbsttest wie in der App: `python -m alexandria.selbsttest`
 - Vor jedem Commit: `python werkzeuge/repo_pruefen.py`
 - Bedienung in fünf Größen: `python werkzeuge/oberflaeche_pruefen.py` (braucht playwright und Chrome)
-- Katalog bauen: `python werkzeuge/saat_bauen.py` nach Änderungen an `saat/katalog_quelle.py`
+- Katalog bauen: `python werkzeuge/saat_bauen.py` nach Änderungen an `saat/katalog_quelle.py`, `katalog_zwei.py` oder `deutung.py`
 - Halle: Bilder in `web/bilder/halle-*.webp`, Bewegung in `web/js/licht.js`. Die Skripte `werkzeuge/halle_*.py` und `bogen.py` gehören zur früheren Halle und nicht mehr ausführen.
 
 ## Regeln, die nicht verhandelbar sind
@@ -34,7 +34,12 @@ Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfl
 14. Nichts annehmen, was die Nutzerin getan hat. Genannt ist nicht gesehen, ausgewählt ist nicht geschaut, wahrscheinlich ist nicht bestätigt.
 15. Kein Hochladen, kein Konto, keine kostenpflichtige Ressource ohne ausdrückliche Freigabe.
 
+16. `fundus.db` enthält nie etwas Persönliches und darf jederzeit verschwinden. Persönliches gehört ins Änderungsbuch.
+17. Herkunft einer Eigenschaft (belegt, Einschätzung, von dir) bleibt überall sichtbar.
+18. Keine Kinonamen, Städte oder Feeds im Repository. Sie stehen in `privat/kinos.json` oder in den Einstellungen.
+
 ## Fallen
+- SPARQL-Abfragen prüft `tests/test_fundus.py` nur, wenn `rdflib` installiert ist.
 - SQLite schlägt auf dem eingebundenen Ordner der Claude-Sitzung mit „disk I/O error“ fehl. Auf echtem Windows nicht. Zum Testen immer ein Verzeichnis außerhalb nehmen.
 - `.bat` und `.ps1` brauchen CRLF und reines ASCII.
 - Der eingebettete Python kennt den Projektordner nicht, deshalb `starten.py` statt `-m`.

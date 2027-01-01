@@ -1,6 +1,7 @@
 import { api, datum, dialog, extern, h, melden, meta, versuch, wahl, zustand } from './kern.js';
 import { rechnung } from './halle.js';
 import { stele } from './stele.js';
+import { vorstellung } from './theater.js';
 
 const STAND = [[null, 'Offen'], ['aktiv', 'Mittendrin'], ['pausiert', 'Pausiert'], ['fertig', 'Abgeschlossen'], ['abgebrochen', 'Abgebrochen'], ['uninteressant', 'Kein Interesse']];
 const STATUS = { fertig: 'Abgeschlossen', laufend: 'Läuft noch', abgesetzt: 'Abgesetzt', unbekannt: 'Unbekannt', angekuendigt: 'Angekündigt' };
@@ -34,6 +35,7 @@ export async function werk(ort, id) {
         w.satz && h('p', { class: 'satz' }, w.satz), w.huerden.length > 0 && h('p', { class: 'huerde' }, w.huerden.join(' ')),
         h('div', { class: 'taten' }, schalter('merken', e.merken ? 'Auf der Watchlist' : 'Auf die Watchlist'), schalter('favorit', e.favorit ? 'Favorit' : 'Als Favorit'),
           w.angebote.map(a => a.url ? extern(a.url, `Bei ${a.anbieter} öffnen`, 'haupt') : null)),
+        h('div', { class: 'paare' }, h('a', { class: 'text', href: '#/gefuehl/' + id }, 'Ich vermisse dieses Gefühl'), w.art === 'film' && h('button', { class: 'text', onclick: () => vorstellung([], null, w) }, 'Kinobesuch merken')),
         e.kenntnis === 'genannt' && !e.zustand && h('div', { class: 'huerde' }, h('p', {}, 'Du hast diesen Titel als Beispiel genannt. Kennst du ihn ganz?'), h('div', { class: 'paare' }, [['ganz', 'Ganz'], ['teilweise', 'Teilweise'], ['nein', 'Noch nicht']].map(([k, t]) => h('button', { class: 'stein', onclick: () => aendern({ kenntnis: k }) }, t)))),
         h('h2', {}, 'Dein Stand'), wahl('Stand', STAND, e.zustand ?? null, v => aendern({ zustand: v })),
         folgen && h('div', { class: 'fortschritt' }, w.art !== 'manga' && zahlfeld('staffel', 'Staffel'), zahlfeld('folge', w.art === 'manga' ? 'Band' : 'Folge'), h('button', { class: 'stein', onclick: () => aendern({ folge: (e.folge || 0) + 1 }) }, 'Eins weiter')),
@@ -48,7 +50,7 @@ export async function werk(ort, id) {
         h('dl', { class: 'fakten' }, fakt('jahr', w.jahr), fakt('minuten', w.minuten && `${w.minuten} Minuten`), fakt('folgen', w.folgen), fakt('staffeln', w.staffeln), fakt('status', STATUS[w.status]), fakt('ende', ENDE[w.ende]), schirm && fakt('ton_de', TON[w.ton_de || 'unbekannt'])),
         schirm && h('div', {}, w.angebote.length ? h('ul', { class: 'angebote' }, w.angebote.map(a => h('li', {}, `${a.anbieter} (${a.form}), Stand ${datum(a.geprueft)} `, h('button', { class: 'text', onclick: () => aendern({ angebot_weg: a.anbieter }) }, 'Stimmt nicht mehr')))) : h('p', {}, 'Wo es läuft, ist noch nicht bekannt.'),
           h('div', { class: 'paare' }, h('button', { class: 'stein', onclick: () => angebot(aendern) }, 'Anbieter eintragen'), extern('https://www.justwatch.com/de/Suche?q=' + encodeURIComponent(w.titel), 'Auf JustWatch nachsehen', 'text'))),
-        w.merkmale.length > 0 && [h('h2', {}, 'Warum das zu dir passt oder nicht'), h('ul', { class: 'merkmale' }, w.merkmale.sort((a, b) => b.gesamt - a.gesamt).map(m => h('li', { class: m.stufe === 'hypothese' ? 'hyp' : m.gesamt > 0 ? 'gut' : m.gesamt < 0 ? 'schlecht' : '' }, m.name + (m.stufe === 'hypothese' ? ' (Hypothese)' : ''))))],
+        h('h2', {}, 'Was es ausmacht'), eigenschaften(w, aendern),
         w.tor && TOR[w.tor] && h('p', { class: 'huerde' }, TOR[w.tor]),
         h('details', {}, h('summary', {}, 'Punkte für deine letzte Lage'), rechnung(w.punkte)),
         w.verlauf.length > 0 && h('details', {}, h('summary', {}, 'Verlauf'), h('ul', { class: 'verlauf' }, w.verlauf.map(v => h('li', {}, `${datum(v.am)}: ${GESCHEHEN[v.ereignis] || v.ereignis}${v.detail ? ` ${(STAND.find(s => s[0] === v.detail) || [, v.detail])[1]}` : ''}`)))),
@@ -70,6 +72,21 @@ function angebot(aendern) {
   const dl = h('datalist', { id: 'anb' });
   api('einstellungen').then(e => dl.append(...e.anbieter_bekannt.map(x => h('option', { value: x }))));
   const d = dialog('Wo läuft es?', h('form', { class: 'formular', onsubmit: ev => { ev.preventDefault(); d.close(); aendern({ angebot: { anbieter: a.value, url: u.value } }); } }, h('label', {}, 'Anbieter', a), h('label', {}, 'Direkter Link, falls zur Hand', u), dl, h('button', { class: 'haupt' }, 'Speichern')));
+}
+
+const STAERKE = [[0, 'trifft nicht zu'], [1, 'schwingt mit'], [2, 'deutlich'], [3, 'prägend']];
+const HERKUNFT = { einschaetzung: 'Einschätzung aus dem Startkatalog', belegt: 'Genre oder Thema laut Quelle', du: 'von dir' };
+/** Eigenschaften nach Herkunft getrennt: belegt, eingeschätzt, von dir. Die Farbe zeigt, wie es zu deinem Geschmack steht. */
+function eigenschaften(w, aendern) {
+  const klasse = m => m.stufe === 'hypothese' ? 'hyp' : m.gesamt > .05 ? 'gut' : m.gesamt < -.05 ? 'schlecht' : '';
+  const teile = ['du', 'belegt', 'einschaetzung'].map(k => [k, w.merkmale.filter(m => m.herkunft === k).sort((a, b) => b.staerke - a.staerke || b.gesamt - a.gesamt)]).filter(([, l]) => l.length);
+  return h('div', { class: 'ausmacht' }, teile.map(([k, l]) => [h('ul', { class: 'merkmale' }, l.map(m => h('li', { class: klasse(m) }, m.staerke === 3 ? h('strong', {}, m.name) : m.name, m.stufe === 'hypothese' ? ' (Hypothese)' : ''))), h('p', { class: 'meta' }, HERKUNFT[k][0].toUpperCase() + HERKUNFT[k].slice(1) + '.')]),
+    !teile.length && h('p', { class: 'meta' }, 'Noch nichts vermerkt.'), teile.length > 0 && h('p', { class: 'meta' }, 'Gold zieht dich an, Rot stört dich. Fett ist prägend.'),
+    h('button', { class: 'text', onclick: async () => {
+      const a = await api('gefuehl/' + w.id), jetzt = Object.fromEntries(a.eigenschaften.map(e => [e.schluessel, e])), neu = {};
+      const zeile = e => h('li', {}, h('div', {}, h('strong', {}, e.name), h('span', { class: 'meta' }, e.text)), wahl(e.name, STAERKE, neu[e.schluessel] ?? jetzt[e.schluessel]?.staerke ?? 0, v => { neu[e.schluessel] = v; }), jetzt[e.schluessel]?.herkunft === 'du' && h('button', { class: 'text', type: 'button', onclick: ev => { neu[e.schluessel] = null; ev.target.replaceWith('Wird zurückgesetzt'); } }, 'Zurück zur Einschätzung'));
+      const d = dialog('Was macht es für dich aus?', h('p', {}, 'Deine Angabe geht vor und verändert, was als ähnlich gilt. Deine Bewertung ändert sich dadurch nicht.'), h('ul', { class: 'deuten' }, a.eigenschaften.map(zeile)), h('details', {}, h('summary', {}, 'Etwas ergänzen'), h('ul', { class: 'deuten' }, a.weitere.map(zeile))), h('button', { class: 'haupt', onclick: async () => { d.close(); if (Object.keys(neu).length) await aendern({ deutung: neu }); } }, 'Speichern'));
+    } }, 'Berichtigen'));
 }
 
 export function trefferliste(treffer, beiWahl, text) {

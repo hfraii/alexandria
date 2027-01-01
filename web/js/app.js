@@ -6,25 +6,29 @@ import { entdecken } from './entdecken.js';
 import { geschmack } from './geschmack.js';
 import { optionen } from './optionen.js';
 import { klaeren } from './klaeren.js';
+import { gefuehl } from './gefuehl.js';
+import { agora } from './agora.js';
+import { theater } from './theater.js';
+import { anstehend } from './anstehend.js';
 
 const ort = document.getElementById('inhalt');
 // Zeichen: einfache Linien im selben Raster
 const WEGE = [['', 'Halle', 'M4 21V3h16v18M12 7v14M12 9a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9'], ['bibliothek', 'Bibliothek', 'M4 3v18M9 3v18M4 6h5M4 18h5M13 4l4-1 4 17-4 1z'], ['entdecken', 'Entdecken', 'M12 2v5M12 17v5M2 12h5M17 12h5M12 9l3 3-3 3-3-3z'], ['geschmack', 'Geschmack', 'M12 3l9 9-9 9-9-9zM12 8l4 4-4 4-4-4z'], ['optionen', 'Optionen', 'M4 7h16M4 17h16M8 4v6M16 14v6']];
-const SEITEN = { bibliothek, entdecken, geschmack, optionen, klaeren };
+const SEITEN = { bibliothek, entdecken, geschmack, optionen, klaeren, gefuehl, agora, theater, anstehend };
 const svg = d => { const n = 'http://www.w3.org/2000/svg', s = document.createElementNS(n, 'svg'), p = document.createElementNS(n, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
 
 let lauf = 0;
 async function zeigen() {
   const [, seite = '', id] = location.hash.split('/'), meiner = ++lauf;
   document.querySelectorAll('dialog').forEach(d => d.close()); halleVerlassen();
-  document.getElementById('wege').replaceChildren(...WEGE.map(([k, t, d]) => h('a', { href: '#/' + k, 'aria-current': (k === seite || (k === 'bibliothek' && ['werk', 'klaeren'].includes(seite))) && 'page' }, svg(d), h('span', {}, t))));
+  document.getElementById('wege').replaceChildren(...WEGE.map(([k, t, d]) => h('a', { href: '#/' + k, 'aria-current': (k === seite || (k === 'bibliothek' && ['werk', 'klaeren'].includes(seite)) || (k === 'entdecken' && ['gefuehl', 'agora', 'theater', 'anstehend'].includes(seite))) && 'page' }, svg(d), h('span', {}, t))));
   document.body.dataset.seite = seite || 'halle';
   if (seite !== '') scrollTo(0, 0);
   const halter = h('div', { class: 'halter' });
   try {
     if (seite === '') halle(halter);
     else if (seite === 'werk') await werk(halter, Number(id));
-    else if (SEITEN[seite]) await SEITEN[seite](halter);
+    else if (SEITEN[seite]) await SEITEN[seite](halter, Number(id) || null);
     else halter.append(h('section', { class: 'seite' }, h('h1', {}, 'Diesen Gang gibt es nicht'), h('a', { href: '#/' }, 'Zurück zur Halle')));
   } catch (f) { halter.append(h('section', { class: 'seite' }, h('h1', {}, f.code === 404 ? 'Nicht gefunden' : 'Das hat nicht geklappt'), h('p', {}, f.message), h('a', { href: '#/' }, 'Zurück zur Halle'))); }
   if (meiner !== lauf) return;

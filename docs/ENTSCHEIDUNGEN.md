@@ -21,3 +21,8 @@
 19. **Android: Java ohne Zusatzbibliotheken.** Eine Datei Hülle. Kein AndroidX, kein Kotlin, weniger zu pflegen.
 20. **App-Bau nur auf Knopfdruck.** Ein Lauf dauert lange und soll nicht bei jeder kleinen Änderung starten.
 21. **Öffentliches Repository.** So entschieden am 1. Januar 2027, entgegen der ersten Vorgabe „privat“. Dafür gilt: Was persönlich ist oder sein könnte, bleibt draußen.
+22. **Der große Katalog liegt in einer eigenen Datei.** Zehntausend fremde Werke im Änderungsbuch hätten Sicherung und Abgleich aufgebläht. Er lässt sich neu laden, das Persönliche nicht.
+23. **Gesammelt wird auf dem PC der Nutzerin, nicht in der Ferne.** Erst nach Freigabe der Quelle, für alle gleich, ohne Rückschluss auf ihren Geschmack.
+24. **Kennung eines Fundus-Werks aus der Wikidata-Nummer.** Die ist fest. Titel, Jahr und Art bleiben korrigierbar, und zwei Geräte vergeben dieselbe Kennung.
+25. **Eigenschaften tragen Stärke und Herkunft.** Eine Einschätzung darf nie wie ein Nachweis aussehen.
+26. **Neutrale Eigenschaften verwässern den Geschmack nicht.** Sonst hätte das feinere Vokabular alle Punkte gedrückt.

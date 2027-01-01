@@ -1,5 +1,25 @@
 # Änderungen
 
+## 0.4.0 (Vorschau, 1. Januar 2027)
+
+**Mehr Werke**
+- Startkatalog mit 347 statt 131 Werken, mit deutlich mehr Büchern, Manga und Spielen
+- Der große Katalog: Wikidata auf Knopfdruck laden, danach ohne Internet durchsuchen. Ausgelegt auf über 10.000 Werke
+- Hattest du einen neuen Katalogtitel schon selbst aufgenommen, werden beide zu einem. Deine Angaben bleiben
+
+**Ich vermisse dieses Gefühl**
+- 60 neue Eigenschaften mit Stärke und Herkunft: belegt, eingeschätzt oder von dir
+- Empfehlungen nach ausgewählten Eigenschaften eines Lieblingswerks, quer durch alle Medien
+- Eigenschaften auf der Werkseite berichtigen
+
+**Entdecken**
+- Agora: Popularität, Wachstum, Resonanz und Streit, jeweils einzeln
+- Theatre: Spielpläne eigener Kinos, Kinostarts, Vorstellungen merken
+- Anstehend: Erinnerungen mit Kalenderdatei, neue Folgen, Fortsetzungen
+
+**Unter der Haube**
+- Datenbank Version 3, kommt nur eine Tabelle dazu. Vorher wird wie immer gesichert und verglichen
+
 ## 0.3.0 (1. Januar 2027)
 
 **Neue Halle.** Eine Betonbibliothek im Jahr 2150 mit Lichthof, Galerien, Menschen auf den Brücken und einem Tor, das sich wirklich öffnet. Bilder und Bewegung von Mica (ChatGPT).

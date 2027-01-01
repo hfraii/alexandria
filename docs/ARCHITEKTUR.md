@@ -11,6 +11,11 @@ dienst.py        Anwendungslogik, Prüfung aller Eingaben. Kennt kein HTTP
    |-- rueckmeldung.py    vier Rückmeldungen und ihr Widerruf
    |-- katalogdienst.py   Übernahme aus Quellen, Cover, Hintergrundaufgaben
    |     `-- quellen/     je Quelle eine Datei
+   |-- fundus.py          großer Katalog in eigener Datei fundus.db: sammeln, suchen, aufnehmen
+   |-- gefuehl.py         Suche nach ausgewählten Eigenschaften
+   |-- agora.py           vier getrennte Gesprächswerte
+   |-- theater.py         Spielpläne aus RSS, Kinostarts
+   |-- termine.py         Erinnerungen, neue Folgen, Kalenderdatei
    |-- sicherung.py       Sichern, Wiederherstellen, Export, Import
    |-- profil.py          Erstbefüllung aus einem Profil, auch ganz ohne
    |-- buch.py            Änderungsbuch: einziger Schreibweg, berechnet alle Ansichten
@@ -37,6 +42,7 @@ saat/            Merkmale und Startkatalog
 | `eintrag` | alles Persönliche: Stand, Bewertung, Favorit, Fortschritt, Notiz, Neigung und Kenntnisstand laut Profil |
 | `verlauf`, `rueckmeldung`, `empfohlen` | Konsumhistorie, Rückmeldungen mit Lage, gezeigte Vorschläge |
 | `angebot` | wo etwas läuft, mit Region, Quelle und Datum |
+| `termin` | Erinnerungen (seit Version 3) |
 | `zuordnung` | unklare Watchlist-Namen und ihre Kandidaten |
 | `merkmal`, `aussage` | Startstufen und wörtliche Interviewsätze, nach Selbstauskunft, Hypothese und Vorschlag getrennt |
 | `fremd_id`, `einstellung`, `geraet` | Kennungen bei Quellen, Einstellungen, gekoppelte Geräte (nur Hash) |

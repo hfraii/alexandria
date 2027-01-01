@@ -134,3 +134,26 @@ dialog.tafel{color:inherit;background:#14181c;border:1px solid var(--lichtmatt);
 .treffer li>.paare{flex:none;gap:.5rem}.treffer li>.paare>button{min-height:2.75rem;padding:.3rem 1rem}
 @media(max-width:700px){.treffer li:has(>.paare){flex-wrap:wrap}}
 [hidden]{display:none!important}
+
+/* Entdecken: vier Gänge, jeder ein Türspalt, aus dem Licht fällt */
+.gaenge{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}.gaenge a{display:grid;align-content:end;gap:.35rem;min-height:15rem;height:100%;padding:1.2rem;text-decoration:none;color:var(--sand);border:1px solid var(--linie);position:relative;overflow:hidden;background:linear-gradient(#14181b00 8%,#14181b 46%),linear-gradient(90deg,#14181b 0 47%,#ffca8a 49.4% 50.6%,#14181b 53%);transition:border-color .2s}
+.gaenge li:nth-child(2n) a{background:linear-gradient(#14181b00 8%,#14181b 46%),linear-gradient(90deg,#14181b 0 66%,#ffca8a 68.6% 69.6%,#14181b 72%)}.gaenge li:nth-child(3) a{background:linear-gradient(#14181b00 8%,#14181b 46%),linear-gradient(90deg,#14181b 0 30%,#ffca8a 32.4% 33.6%,#14181b 36%)}
+.gaenge a:hover{border-color:var(--licht)}.gaenge strong{font:500 1.35rem/1.15 var(--stein);text-wrap:balance}.gaenge span{color:var(--staub);line-height:1.3}
+/* Gefühl */
+.gefuehl{justify-items:stretch}.anker{display:grid;grid-template-columns:9rem 1fr;gap:1.6rem;align-items:end}.anker>div{display:grid;gap:.4rem;justify-items:start}
+.gefuehlwahl{display:grid;gap:1rem;margin-top:1.2rem}.gruppe{display:grid;grid-template-columns:8rem 1fr;gap:.3rem 1.2rem;align-items:baseline}.gruppe h3{font:400 1.06rem var(--schrift);color:var(--staub)}.marken{display:flex;flex-wrap:wrap;gap:.5rem}.gefuehlwahl details{max-width:none}.gefuehlwahl details .gruppe{margin-top:.8rem}
+.marke{min-height:2.75rem;padding:.3rem .9rem;border:1px solid #3f4248;background:#14181c;display:inline-flex;align-items:center;gap:.6rem;text-align:left}.marke:hover{border-color:var(--licht)}.marke[aria-pressed=true]{background:var(--lichttief);border-color:var(--licht);color:#fff1de}
+.staerke{width:3px;height:1.25rem;flex:none;background:linear-gradient(0deg,var(--licht) var(--h),#4a4d53 0)}.s1{--h:33%}.s2{--h:66%}.s3{--h:100%}
+.deutung{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1.2rem;margin:.3rem 0;padding-left:1rem;border-left:2px solid var(--licht)}.deutung dd{margin:0;color:var(--staub)}
+.treffwerke,.grob{display:grid;gap:1.2rem}.funde{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(25rem,100%),1fr));gap:2rem 2.4rem}.funde li{display:grid;grid-template-columns:7rem 1fr;gap:1.1rem;align-items:start}.funde li>div:last-child{display:grid;gap:.4rem;justify-items:start}.funde h3 a{color:inherit;text-decoration:none}.funde h3 a:hover{text-decoration:underline}.grob{border-top:1px solid var(--linie);padding-top:1.4rem;margin-top:1rem}
+/* Agora */
+.gespraech{margin:0;padding:0;list-style:none;width:100%}.gespraech li{display:grid;grid-template-columns:7rem 1fr;gap:1.4rem;padding:1.5rem 0;border-bottom:1px solid var(--linie);align-items:start}.gtext{display:grid;gap:.5rem;justify-items:start}
+.werte{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem 1.6rem;margin:.3rem 0;width:100%}.werte dt{color:var(--staub)}.werte dd{margin:0;font-weight:600}.werte small{font-weight:400;line-height:1.3}.leerwert{color:var(--beton);font-weight:400}
+.passung{border-left:3px solid var(--beton);padding-left:.7rem}.p-hoch{border-color:var(--licht)}.p-niedrig{border-color:#d98e78}.einstieg{color:var(--glut)}
+/* Theatre und Anstehend */
+.kino{display:grid;gap:.7rem;margin-top:1.4rem}.filme{display:grid;gap:1.8rem}.filme>li{display:grid;gap:.4rem}.zeiten{width:min(44rem,100%)}.zeiten li{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--linie)}.zeiten .meta{margin-left:.8rem}
+.starts{width:min(56rem,100%)}.starts>li{display:grid;grid-template-columns:11rem 1fr auto;gap:.3rem 1.2rem;padding:.7rem 0;border-bottom:1px solid var(--linie);align-items:baseline}.starts .meta{display:block}.tag{color:var(--glut)}.eins{display:grid;gap:.15rem;justify-items:start}.heute{color:#ffdcae;text-shadow:0 1px 4px #000,0 0 14px #000}
+.ausmacht{display:grid;gap:.5rem;justify-items:start}.deuten li{display:grid;gap:.4rem;padding:.8rem 0;border-bottom:1px solid var(--linie)}.deuten .meta{display:block}
+@media(max-width:60rem){.gaenge{grid-template-columns:1fr 1fr}.werte{grid-template-columns:1fr 1fr}}
+@media(max-width:46rem){.gaenge{gap:.7rem}.gaenge a{min-height:11rem;padding:.9rem}.gaenge strong{font-size:1.15rem}.gaenge span{font-size:1rem}.gruppe{grid-template-columns:1fr}.anker{grid-template-columns:6.5rem 1fr;gap:1rem}.deutung{grid-template-columns:1fr}.deutung dd{margin-bottom:.4rem}
+  .gespraech li,.funde li{grid-template-columns:5.2rem 1fr;gap:.9rem}.gespraech .werte{grid-column:1/-1}.starts>li{grid-template-columns:1fr auto}.starts .tag{grid-column:1/-1}.zeiten .meta{display:block;margin:0}}

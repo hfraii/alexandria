@@ -1,5 +1,5 @@
 import { api, auffrischen, datum, dialog, extern, h, melden, versuch, wahl, zustand } from './kern.js';
-import { aufgabe } from './entdecken.js';
+import { aufgabe } from './aufgabe.js';
 import { halleZuruecksetzen } from './halle.js';
 
 const SPRACHE = [['de', 'Deutsch'], ['en', 'Englisch'], ['fr', 'Französisch'], ['ar', 'Arabisch'], ['tr', 'Türkisch'], ['es', 'Spanisch'], ['ja', 'Japanisch'], ['ko', 'Koreanisch']];

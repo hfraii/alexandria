@@ -52,8 +52,8 @@ export function halle(ort) {
   const buehne = h('section', { class: 'halle' },
     h('div', { class: 'raum', 'aria-hidden': 'true', onclick: () => knopf.click() },
       h('picture', {}, h('source', { media: '(max-aspect-ratio: 4/5)', srcset: 'bilder/halle-hoch-zu.webp' }), h('img', { src: 'bilder/halle-quer-zu.webp', alt: '', draggable: 'false' })), canvas),
-    h('div', { class: 'pult' }, h('h1', { class: 'nurvorlesen' }, 'Was machst du heute?'), satz, knopf, einer,
-      s.nachfrage ? frage(s.nachfrage) : s.offene_zuordnungen > 0 && h('a', { class: 'hinweis', href: '#/entdecken' }, `${s.offene_zuordnungen} Titel auf deiner Watchlist sind nicht eindeutig. Wenn du magst, klär sie später.`)));
+    h('div', { class: 'pult' }, h('h1', { class: 'nurvorlesen' }, 'Was machst du heute?'), s.heute.length > 0 && h('a', { class: 'hinweis heute', href: '#/anstehend' }, `Heute: ${s.heute[0].titel}${s.heute[0].datum.length > 10 ? ` um ${s.heute[0].datum.slice(11, 16)} Uhr` : ''}${s.heute.length > 1 ? ` und ${s.heute.length - 1} weitere` : ''}`), satz, knopf, einer,
+      s.nachfrage ? frage(s.nachfrage) : s.offene_zuordnungen > 0 && h('a', { class: 'hinweis', href: '#/entdecken' }, s.offene_zuordnungen === 1 ? 'Ein Titel auf deiner Watchlist ist nicht eindeutig. Wenn du magst, klär ihn später.' : `${s.offene_zuordnungen} Titel auf deiner Watchlist sind nicht eindeutig. Wenn du magst, klär sie später.`)));
   ort.replaceChildren(buehne);
   halleVerlassen();
   const ruhig = !s.einstellungen.bewegung || matchMedia('(prefers-reduced-motion: reduce)').matches;
