@@ -17,7 +17,7 @@
 |---|---|
 | SQLite | schreiben mit vier Fäden, Sicherung, Wiederherstellung, Export und Import, Integrität |
 | Lokale Verbindung | Seite, Skript und Bild über 127.0.0.1, ohne Geheimnis abgelehnt |
-| WebView | Knopf, Lagesatz und mindestens zwei Bilder sind wirklich da |
+| WebView | Knopf, Lagesatz, Bild und die bewegte Halle sind wirklich da |
 | Offline | zweiter Lauf, der Flugmodus wird vorher mit einem Ping geprüft |
 | Neustart | Zähler steht auf 1, 2, 3, die Notiz vom letzten Start ist da, die Gerätekennung gleich |
 | Kernlogik | Empfehlung mit Zeitmessung, Abgleich zweier Bestände |

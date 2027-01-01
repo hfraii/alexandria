@@ -1,6 +1,7 @@
 // Startseite: ein Satz, ein Tor, höchstens drei Vorschläge.
 import { api, auffrischen, dialog, extern, h, melden, meta, versuch, zustand } from './kern.js';
 import { stele } from './stele.js';
+import { hof } from './hof.js';
 
 const SATZ = {
   energie: { leer: 'erschöpft', mittel: 'halbwegs da', wach: 'hellwach' },
@@ -38,22 +39,39 @@ export function halle(ort) {
 
   const los = async eine => {
     buehne.classList.add('offen'); knopf.disabled = einer.disabled = true;
-    const ruhe = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Das Tor braucht knapp drei Sekunden. Wer nicht warten mag, tippt noch einmal.
+    const tippen = new Promise(f => setTimeout(() => buehne.addEventListener('pointerdown', f, { once: true }), 250));
     try {
-      const [r] = await Promise.all([api('empfehlen', 'POST', { lage, eine, ohne: [...gezeigt] }), new Promise(f => setTimeout(f, ruhe ? 0 : 1150))]);
-      ergebnis(ort, r, eine);
-    } catch (f) { melden(f.message, { fehler: true }); buehne.classList.remove('offen'); knopf.disabled = einer.disabled = false; }
+      const [r] = await Promise.all([api('empfehlen', 'POST', { lage, eine, ohne: [...gezeigt] }), Promise.race([raum.tor(true), tippen])]);
+      if (buehne.isConnected) ergebnis(ort, r, eine);
+    } catch (f) { melden(f.message, { fehler: true }); raum.tor(false); buehne.classList.remove('offen'); knopf.disabled = einer.disabled = false; }
   };
-  const bild = (n, k, alt = '') => h('picture', { class: k }, h('source', { media: '(max-aspect-ratio: 4/5)', srcset: `bilder/halle-hoch-${n}.webp` }), h('img', { src: `bilder/halle-quer-${n}.webp`, alt, draggable: 'false' }));
   const knopf = h('button', { class: 'entertain', onclick: () => los(false) }, 'Entertain Me');
   const einer = h('button', { class: 'text einer', onclick: () => los(true) }, 'Entscheide für mich');
+  const canvas = h('canvas', { 'aria-hidden': 'true' });
   const buehne = h('section', { class: 'halle' },
-    h('div', { class: 'raum', 'aria-hidden': 'true' }, bild('offen', 'innen'), h('div', { class: 'glut' }), bild('zu', 'aussen'),
-      h('div', { class: 'fluegel links', onclick: () => knopf.click() }, bild('zu')), h('div', { class: 'fluegel rechts', onclick: () => knopf.click() }, bild('zu'))),
+    h('div', { class: 'raum', 'aria-hidden': 'true', onclick: () => knopf.click() },
+      h('picture', {}, h('source', { media: '(max-aspect-ratio: 4/5)', srcset: 'bilder/halle-hoch-zu.webp' }), h('img', { src: 'bilder/halle-quer-zu.webp', alt: '', draggable: 'false' })), canvas),
     h('div', { class: 'pult' }, h('h1', { class: 'nurvorlesen' }, 'Was machst du heute?'), satz, knopf, einer,
       s.nachfrage ? frage(s.nachfrage) : s.offene_zuordnungen > 0 && h('a', { class: 'hinweis', href: '#/entdecken' }, `${s.offene_zuordnungen} Titel auf deiner Watchlist sind nicht eindeutig. Wenn du magst, klär sie später.`)));
   ort.replaceChildren(buehne);
+  halleVerlassen();
+  const ruhig = !s.einstellungen.bewegung || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  canvas.addEventListener('bereit', () => canvas.classList.add('da')); canvas.addEventListener('bildfehler', () => canvas.remove());
+  const raum = offenerHof = hof(canvas, (k, z) => `bilder/halle-${k}-${z}.webp`, ruhig);
+  for (const k of [knopf, einer]) { k.addEventListener('pointerenter', () => raum.naehe(true)); k.addEventListener('pointerleave', () => raum.naehe(false)); k.addEventListener('focus', () => raum.naehe(true)); k.addEventListener('blur', () => raum.naehe(false)); }
+  // Das Tor soll über dem Text stehen, egal wie hoch das Fenster und wie groß die Schrift ist
+  const rahmen = buehne.querySelector('.raum'), pult = buehne.querySelector('.pult');
+  const richten = () => {
+    const B = buehne.clientWidth, S = buehne.clientHeight; if (!B) return;
+    const hoch = B / S <= .8, H = Math.max(S, B * (hoch ? 2 : .5625)), schwelle = hoch ? .725 : .814;
+    rahmen.style.height = `${H}px`; rahmen.style.top = `${-Math.round(Math.max(0, Math.min(H * (hoch ? .34 : .3), schwelle * H - pult.offsetTop - 24)))}px`;
+  };
+  richter?.disconnect(); richter = new ResizeObserver(richten); richter.observe(buehne); richter.observe(pult);
 }
+let offenerHof, richter;
+/** Hält die Zeichnung an, sobald die Halle nicht mehr zu sehen ist. */
+export function halleVerlassen() { offenerHof?.stop(); offenerHof = null; }
 
 /** Auswählen heißt nicht schauen. Deshalb eine leise Frage statt einer Annahme. */
 function frage(n) {
@@ -66,6 +84,7 @@ function frage(n) {
 const ROLLE = { favorit: 'Mein Favorit für dich', alternative: 'Oder lieber das', seitenweg: 'Ein Seitenweg' };
 
 function ergebnis(ort, r, eine) {
+  halleVerlassen();
   r.vorschlaege.forEach(v => gezeigt.add(v.werk_id));
   const liste = h('div', { class: `drei z${r.vorschlaege.length}` }, r.vorschlaege.map(v => karte(v)));
   const seite = h('section', { class: 'vorschlaege' },

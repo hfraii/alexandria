@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.3.0 (1. Januar 2027)
+
+**Neue Halle.** Eine Betonbibliothek im Jahr 2150 mit Lichthof, Galerien, Menschen auf den Brücken und einem Tor, das sich wirklich öffnet. Bilder und Bewegung von Mica (ChatGPT).
+
+- Farben der ganzen Oberfläche passend dazu: Beton und warmes Licht statt Obsidian und Neontürkis
+- Tippen überspringt das Öffnen des Tors
+- Optionen: „Halle beleben“ abschalten, spart Akku
+- Hades und Citizen Sleeper gelten nicht mehr als anspruchslos
+
 ## 0.2.0 (1. Januar 2027)
 
 Fundament für die Handy-App und den Abgleich.

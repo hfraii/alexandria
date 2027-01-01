@@ -40,7 +40,7 @@ const RELIEF = [
 
 export function ornament(w) {
   const z = zufall(w.titel + w.art), id = 's' + lauf++, d = 'M' + (FORM[w.art] || FORM.film).map(([x, y]) => `${x * 3} ${y * 4.5}`).join('L') + 'Z';
-  const [b, l] = RELIEF[z() * RELIEF.length | 0](z), t = z(), licht = t < .72 ? '#4de8e2' : t < .9 ? '#ffb45e' : '#ff4d8d';
+  const [b, l] = RELIEF[z() * RELIEF.length | 0](z), t = z(), licht = t < .72 ? '#ffca8a' : t < .9 ? '#d4e9ff' : '#ff9f63';
   const s = document.createElementNS(NS, 'svg');
   s.setAttribute('viewBox', '0 0 300 450'); s.setAttribute('aria-hidden', 'true');
   const mach = (n, e, ...k) => { const x = document.createElementNS(NS, n); for (const [a, v] of Object.entries(e)) x.setAttribute(a, v); x.append(...k); return x; };
@@ -49,10 +49,10 @@ export function ornament(w) {
     mach('defs', {}, mach('clipPath', { id }, mach('path', { d })), mach('linearGradient', { id: id + 'v', x1: 0, y1: 0, x2: 0, y2: 1 }, stop(0, '#fff'), stop(.5, '#fff'), stop(.73, '#000')),
       mach('mask', { id: id + 'm' }, mach('rect', { width: 300, height: 450, fill: `url(#${id}v)` }))),
     mach('g', { 'clip-path': `url(#${id})`, mask: `url(#${id}m)`, fill: 'none', 'stroke-linejoin': 'miter' },
-      mach('path', { d: b, stroke: '#a27b45', 'stroke-width': 1.5, opacity: .85 }),
+      mach('path', { d: b, stroke: '#8d959b', 'stroke-width': 1.5, opacity: .85 }),
       mach('path', { d: l, stroke: licht, 'stroke-width': 14, opacity: .09 }), mach('path', { d: l, stroke: licht, 'stroke-width': 7, opacity: .2 }),
       mach('path', { d: l, stroke: licht, 'stroke-width': 2.6 }), mach('path', { d: l, stroke: '#fff', 'stroke-width': .9, opacity: .75 })),
-    mach('path', { d, fill: 'none', stroke: '#6d6250', 'stroke-width': 2.5 }));
+    mach('path', { d, fill: 'none', stroke: '#7c8489', 'stroke-width': 2.5 }));
   s.dataset.licht = licht;
   return s;
 }
@@ -65,7 +65,7 @@ export function stele(w, { klein } = {}) {
     const b = new Image(); b.src = '/cover/' + w.cover; b.alt = ''; b.loading = 'lazy'; b.decoding = 'async';
     b.onerror = () => { e.classList.remove('mitbild'); b.replaceWith(ornament(w)); e.append(inschrift(w)); };
     e.append(b);
-  } else { const o = ornament(w); e.style.setProperty('--licht', o.dataset.licht); e.append(o, inschrift(w)); }
+  } else { const o = ornament(w); e.style.setProperty('--schein', o.dataset.licht); e.append(o, inschrift(w)); }
   return e;
 }
 function inschrift(w) {

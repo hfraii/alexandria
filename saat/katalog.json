@@ -3635,7 +3635,7 @@
    "status": null,
    "ende": "rund",
    "ton_de": null,
-   "anspruch": 1,
+   "anspruch": 2,
    "schwere": 2,
    "bild": 2,
    "wirkungen": [
@@ -3968,7 +3968,7 @@
    "status": null,
    "ende": "rund",
    "ton_de": null,
-   "anspruch": 1,
+   "anspruch": 2,
    "schwere": 1,
    "bild": 3,
    "wirkungen": [

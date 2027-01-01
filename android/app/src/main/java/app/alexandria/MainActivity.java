@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         rahmen = new FrameLayout(this);
-        rahmen.setBackgroundColor(Color.rgb(8, 9, 11));
+        rahmen.setBackgroundColor(Color.rgb(13, 16, 19));
         setContentView(rahmen);
         rahmen.setOnApplyWindowInsetsListener((v, i) -> {
             if (Build.VERSION.SDK_INT >= 30) {
@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         k.setAcceptCookie(true);
         k.setCookie(adresse, keks + "; Path=/; HttpOnly; SameSite=Strict", ok -> {
             netz = new WebView(this);
-            netz.setBackgroundColor(Color.rgb(8, 9, 11));
+            netz.setBackgroundColor(Color.rgb(13, 16, 19));
             netz.getSettings().setJavaScriptEnabled(true);
             netz.getSettings().setAllowFileAccess(false);
             netz.getSettings().setAllowContentAccess(false);
@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 @Override public void onPageFinished(WebView v, String url) { if (probe) v.postDelayed(() -> v.evaluateJavascript(
-                    "JSON.stringify({knopf:!!document.querySelector('.entertain'),satz:(document.querySelector('.lagesatz')||{}).textContent||'',bild:[...document.images].filter(b=>b.complete&&b.naturalWidth>0).length,agent:navigator.userAgent})", r -> melden("OBERFLAECHE", r)), 3000); }
+                    "JSON.stringify({knopf:!!document.querySelector('.entertain'),satz:(document.querySelector('.lagesatz')||{}).textContent||'',halle:!!document.querySelector('canvas.da'),bild:[...document.images].filter(b=>b.complete&&b.naturalWidth>0).length,agent:navigator.userAgent})", r -> melden("OBERFLAECHE", r)), 8000); }
             });
             netz.setWebChromeClient(new WebChromeClient() {
                 @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {

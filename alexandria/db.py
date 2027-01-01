@@ -101,12 +101,12 @@ TABELLEN_V1 = ["werk", "werk_merkmal", "beleg", "fremd_id", "eintrag", "verlauf"
 TABELLEN = [*TABELLEN_V1, "aenderung", "gleich"]
 # Nie im Export, nie im Abgleich: Zugangsdaten und alles, was genau dieses Gerät beschreibt
 GEHEIM = {"tmdb_schluessel"}
-GERAETEEIGEN = GEHEIM | {"geraet_id", "uhr", "uhr_warnung", "nachgesehen", "handy_zugriff", "quellen_erlaubt", "automatisch_nachsehen"}
+GERAETEEIGEN = GEHEIM | {"geraet_id", "uhr", "uhr_warnung", "nachgesehen", "handy_zugriff", "quellen_erlaubt", "automatisch_nachsehen", "bewegung"}
 
 VORGABEN = {
     "region": "DE", "tonsprachen": ["de"], "anbieter": [], "quellen_erlaubt": [], "sicherungen_behalten": 14,
     "handy_zugriff": False, "neues_zeigen": True, "letzte_lage": None, "einfuehrung_gesehen": False,
-    "aktualisiert_am": None, "automatisch_nachsehen": False, "uhr_warnung": None,
+    "aktualisiert_am": None, "automatisch_nachsehen": False, "uhr_warnung": None, "bewegung": True,
 }
 
 

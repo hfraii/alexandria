@@ -13,7 +13,7 @@ Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfl
 - Vor jedem Commit: `python werkzeuge/repo_pruefen.py`
 - Bedienung in fünf Größen: `python werkzeuge/oberflaeche_pruefen.py` (braucht playwright und Chrome)
 - Katalog bauen: `python werkzeuge/saat_bauen.py` nach Änderungen an `saat/katalog_quelle.py`
-- Halle rendern: `werkzeuge/halle_rendern.py` (braucht `bpy`), danach `werkzeuge/halle_nachbearbeiten.py` (Leuchten, Schärfe) und `werkzeuge/bogen.py` für die Torkontur
+- Halle: Bilder in `web/bilder/halle-*.webp`, Bewegung in `web/js/licht.js`. Die Skripte `werkzeuge/halle_*.py` und `bogen.py` gehören zur früheren Halle und nicht mehr ausführen.
 
 ## Regeln, die nicht verhandelbar sind
 1. Keine Laufzeitabhängigkeiten außer Python ab 3.10. Kein Build-Schritt fürs Web.

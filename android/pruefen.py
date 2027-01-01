@@ -32,7 +32,7 @@ def lauf(name):
     else: sys.exit(f"{name}: keine Antwort\n" + adb("logcat", "-d", "-t", "400"))
     (ZIEL / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", roh=True)); o = json.loads(aus["OBERFLAECHE"]) if isinstance(aus["OBERFLAECHE"], str) else aus["OBERFLAECHE"]; t = aus["SELBSTTEST"]
     for k, v in t["pruefungen"].items(): print(f"{name:10} {'ok  ' if v['ok'] else 'FEHL'} {k}: {v.get('wert', v.get('fehler'))}")
-    print(f"{name:10} {o}"); assert t["ok"], json.dumps(t, indent=1); assert o["knopf"] and o["satz"] and o["bild"] >= 2, o
+    print(f"{name:10} {o}"); assert t["ok"], json.dumps(t, indent=1); assert o["knopf"] and o["satz"] and o["bild"] >= 1 and o["halle"], o
     return {"selbsttest": t, "oberflaeche": o}
 
 

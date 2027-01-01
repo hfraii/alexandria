@@ -254,7 +254,7 @@ class Dienst:
                  "quellen_erlaubt": lambda v: isinstance(v, list) and set(v) <= set(quellen.ALLE),
                  "sicherungen_behalten": lambda v: isinstance(v, int) and not isinstance(v, bool) and 3 <= v <= 90,
                  "neues_zeigen": lambda v: isinstance(v, bool), "automatisch_nachsehen": lambda v: isinstance(v, bool),
-                 "einfuehrung_gesehen": lambda v: isinstance(v, bool)}
+                 "einfuehrung_gesehen": lambda v: isinstance(v, bool), "bewegung": lambda v: isinstance(v, bool)}
         with buch.buendel(self.db):
             for k, v in d.items():
                 if k == "tmdb_schluessel" and not fern:
@@ -315,7 +315,7 @@ class Dienst:
         from ._fremd import segno
         self._code, self._versuche = (secrets.token_urlsafe(9), time.monotonic() + 600), 0
         link = f"{adresse if adresse in ad else ad[0]}/#/koppeln/{self._code[0]}"
-        b = io.BytesIO(); segno.make(link, error="m").save(b, kind="svg", scale=6, dark="#0a0a0c", light="#e6dcc6", border=3, xmldecl=False)
+        b = io.BytesIO(); segno.make(link, error="m").save(b, kind="svg", scale=6, dark="#0d1013", light="#f1ece3", border=3, xmldecl=False)
         return {"link": link, "qr": "data:image/svg+xml;base64," + base64.b64encode(b.getvalue()).decode()}
 
     def koppeln(self, code, name) -> str:
