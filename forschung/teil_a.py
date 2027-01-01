@@ -2,6 +2,7 @@
 
 python forschung/teil_a.py <datenordner> wahl    Regler an Entwicklungsnutzern wählen
 python forschung/teil_a.py <datenordner> test    einmaliger Vergleich an Prüfnutzern, schreibt ergebnisse/teil_a.json
+python forschung/teil_a.py <datenordner> test2   dasselbe mit der Form, die ins Programm kam, andere Ziehung, schreibt teil_a2.json
 """
 import json, sys, itertools
 from pathlib import Path
@@ -45,13 +46,15 @@ def mittel(X, b, y, p, k=4):
 
 
 REGLER = {"tau": 1.5, "sigma": 2., "start": 1., "form": .5, "mu": 7., "smu": 1.5}      # gewählt an 800 Entwicklungsnutzern, seitdem fest
-def neu(X, b, y, p, tau, sigma, start, form, mu, smu, streuung=False):
+def neu(X, b, y, p, tau, sigma, start, form, mu, smu, wirksam=False):
     """Bayes'sche lineare Regression. Startwert ist das Interview, alle Eigenschaften werden gemeinsam geschätzt."""
     norm = lambda Z: Z / np.maximum(1, (Z > 0).sum(1, keepdims=True)) ** form
     A, w = norm(X[b]), start * p
     if len(b):
         K = tau ** 2 * A @ A.T + smu ** 2 + sigma ** 2 * np.eye(len(b)); w = w + tau ** 2 * A.T @ np.linalg.solve(K, y - mu - A @ w)
-    return lambda Z: norm(Z) @ w
+    if not wirksam: return lambda Z: norm(Z) @ w
+    def punkte(Z): B = Z * w; a = abs(B).sum(1); return B.sum(1) * np.minimum(1, np.sqrt((B ** 2).sum(1)) / np.maximum(a, 1e-12))
+    return punkte
 
 
 def paare(s, y):
@@ -85,10 +88,10 @@ if __name__ == "__main__":
     else:
         aus = {}
         for zweite in (False, True):
-            X = welt(o, zweite)[0]; vf = {"alt": alt, "mittel": mittel, "neu": lambda *a: neu(*a, **REGLER), "neu_gemischt": lambda X_, b, y, p: neu(X[np.random.default_rng(3).permutation(len(X))], b, y, p, **REGLER)}
-            e = messen(X, R, g, vf, True, 4000, 2027)
+            X = welt(o, zweite)[0]; vf = {"alt": alt, "mittel": mittel, "neu": lambda *a: neu(*a, **REGLER, wirksam=was == "test2"), "neu_gemischt": lambda X_, b, y, p: neu(X[np.random.default_rng(3).permutation(len(X))], b, y, p, **REGLER)}
+            e = messen(X, R, g, vf, True, 4000, 2027 if was == "test" else 2029)
             for n in NS:
                 for i in (False, True):
                     aus[f"{'zweite' if zweite else 'erste'}|{n}|{'mit' if i else 'ohne'}"] = {**{v: [float(np.nanmean(e[v, n, i][:, j])) for j in (0, 1)] for v in vf}, **{f"{a}-alt": [ki(e[a, n, i][:, j] - e["alt", n, i][:, j]) for j in (0, 1)] for a in ("neu", "mittel")}}
-        (HIER / "ergebnisse").mkdir(exist_ok=True); (HIER / "ergebnisse/teil_a.json").write_text(json.dumps({"regler": REGLER, "leser": 4000, "werte": aus}, indent=1))
+        (HIER / "ergebnisse").mkdir(exist_ok=True); (HIER / f"ergebnisse/teil_a{'2' if was == 'test2' else ''}.json").write_text(json.dumps({"regler": REGLER, "leser": 4000, "werte": aus}, indent=1))
         for k, v in aus.items(): print(k, {a: [round(x, 4) for x in b] for a, b in v.items() if "-" not in a}, [round(x, 4) for x in v["neu-alt"][0]], [round(x, 3) for x in v["neu-alt"][1]])

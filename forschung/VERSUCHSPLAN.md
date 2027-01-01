@@ -48,3 +48,9 @@ Alexandrias Katalog, mehrere einander widersprechende Annahmen: Stimmung wirkt w
 ## Was dieser Plan nicht beantworten kann
 
 Ob die Vorschläge der Nutzerin gefallen. Bücher sind nicht Serien, Goodreads-Leser sind nicht sie, und Menschen bewerten nur, was sie sich selbst ausgesucht haben.
+
+## Abweichungen und Ergänzungen (in zeitlicher Reihenfolge)
+
+1. **Form der Auswertung.** Nach dem Endtest von Teil A fiel beim Einbau auf: Die geprüfte Formel verwässert den Geschmack bei Werken mit vielen neutralen Eigenschaften. Alexandrias Werke haben im Mittel 8, die Bücher hier 4. An Entwicklungslesern wurde eine Form gewählt, die das vermeidet. Sie wird an einer neuen Ziehung von Prüflesern bestätigt (`test2`). Beide Ergebnisse werden berichtet. Die neue Ziehung kann sich mit der ersten überschneiden.
+2. **Teil B:** Leser mit mindestens 130 Bewertungen, 30 davon für das Interview, 10 bekannt, der Rest ist die Bibliothek. Mit Auswahl 30 Abende statt 60, weil sonst die Bibliothek leer wird. Zusätzlich gilt ein Viertel der Bibliothek als nur grob bekannt.
+3. **Regler der Auswahl** in zwei Runden an Entwicklungslesern gewählt (`gitter_b_1.json`, `gitter_b_2.json`), auch mit Blick auf die Schwelle aus H5. Runde 1 umfasste einen Bonus für unsichere Werke. Er brachte nichts und wurde gestrichen.

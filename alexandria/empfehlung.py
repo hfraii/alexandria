@@ -8,8 +8,9 @@ Das Erscheinungsjahr geht nirgends in die Punkte ein (Profil: "Stil vor Alter").
 """
 from __future__ import annotations
 import hashlib, json, math
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from saat.merkmale import ARTEN, WIRKUNGEN
+from . import lernen
 from .db import Datenbank, jetzt
 
 GEWICHTE = {"situation": .42, "geschmack": .28, "watchlist": .10, "optik": .08, "mittendrin": .06, "verfuegbar": .04}
@@ -19,7 +20,11 @@ SCHWERE = {"traurig": {1: 1, 2: .6, 3: .2}, "gereizt": {1: 1, 2: .7, 3: .35}, "r
 BILDSCHIRM = {"film", "serie", "anime"}
 LESEN = {"buch", "manga"}
 STIMMUNGEN = ["neutral", "gereizt", "traurig", "rastlos", "neugierig"]
-LERN_STAERKE, LERN_TRAEGHEIT = .8, 4      # höchstens ±0,8 und erst nach mehreren Belegen spürbar
+FAVORIT, UNINTERESSANT = 9.5, 3.0          # was ein Stern ohne Note und ein „grundsätzlich nicht“ ungefähr bedeuten
+# Gewählt an echten Lesern, siehe docs/EMPFEHLUNG-BERICHT.md. Nicht nach Gefühl ändern
+MUEDE_TAGE, MUEDE_JE, MUEDE_MAX = 28, .08, .40   # Gedächtnis für Gezeigtes: verblasst alle 28 Tage um die Hälfte
+WEITE = 1.2                                # Umrechnung der Notenpunkte in 0..1
+VIELFALT = .15                             # Abzug für Ähnliches auf Platz 2 und 3
 
 
 def lage_pruefen(l: dict | None) -> dict:
@@ -48,36 +53,33 @@ def geschmack(db: Datenbank) -> dict:
     Gelernt wird nur aus Bewertungen, Favoriten und "grundsätzlich uninteressant".
     "Heute nicht", "mit Untertiteln später" und "schon gesehen" zählen ausdrücklich nicht.
     """
-    summe, zahl = {}, {}
-    for r in db.alle("""SELECT m.merkmal, m.gewicht, e.bewertung, e.favorit, e.zustand FROM eintrag e
+    werke = {}
+    for r in db.alle("""SELECT m.werk_id, m.merkmal, m.gewicht, e.bewertung, e.favorit FROM eintrag e
                         JOIN werk_merkmal m USING(werk_id) WHERE e.bewertung IS NOT NULL OR e.favorit=1 OR e.zustand='uninteressant'"""):
-        if r["bewertung"] is not None:
-            wert = (r["bewertung"] - 5.5) / 4.5
-            if r["favorit"]: wert = max(wert, .9)
-        else:
-            wert = .9 if r["favorit"] else -.6
-        summe[r["merkmal"]] = summe.get(r["merkmal"], 0) + wert * r["gewicht"]
-        zahl[r["merkmal"]] = zahl.get(r["merkmal"], 0) + 1
-    aus = {}
-    for m in db.alle("SELECT * FROM merkmal"):
-        k, n = m["schluessel"], zahl.get(m["schluessel"], 0)
-        start = m["eigen"] if m["eigen"] is not None else m["start"]
-        gelernt = LERN_STAERKE * summe.get(k, 0) / (n + LERN_TRAEGHEIT) if n else 0
-        aus[k] = {**m, "gelernt": round(gelernt, 3), "belege": n, "gesamt": round(max(-1.2, min(1.2, start + gelernt)), 3)}
-    return aus
+        note = r["bewertung"] if r["bewertung"] is not None else 0 if r["favorit"] else UNINTERESSANT
+        werke.setdefault(r["werk_id"], ({}, max(note, FAVORIT) if r["favorit"] else note, r["bewertung"] is not None))[0][r["merkmal"]] = r["gewicht"]
+    merkmale = {m["schluessel"]: m for m in db.alle("SELECT * FROM merkmal")}
+    start = {k: m["eigen"] if m["eigen"] is not None else m["start"] for k, m in merkmale.items()}
+    gelernt = lernen.schaetzen(start, list(werke.values()))
+    zahl = {}
+    for x, _, _ in werke.values():
+        for k in x: zahl[k] = zahl.get(k, 0) + 1
+    return {k: {**m, "gelernt": round(gelernt.get(k, 0), 3), "belege": zahl.get(k, 0), "gesamt": round(start[k] + gelernt.get(k, 0), 3)}
+                      for k, m in merkmale.items()}
 
 
 # ---------- Laden ----------
-def werke_laden(db: Datenbank) -> list[dict]:
+def werke_laden(db: Datenbank, heute: datetime | None = None) -> list[dict]:
+    heute = heute or datetime.now()
     ws = {w["id"]: w for w in db.alle("SELECT * FROM werk WHERE geloescht=0")}
     for w in ws.values():
         w.update(wirkungen=json.loads(w["wirkungen"]), genres=json.loads(w["genres"]), merkmale={}, angebote=[], e={}, sperren=[], gezeigt=0)
     for m in db.alle("SELECT werk_id,merkmal,gewicht FROM werk_merkmal"): ws[m["werk_id"]]["merkmale"][m["merkmal"]] = m["gewicht"]
     for a in db.alle("SELECT * FROM angebot"): ws[a["werk_id"]]["angebote"].append(a)
     for e in db.alle("SELECT * FROM eintrag"): ws[e["werk_id"]]["e"] = e
-    for r in db.alle("SELECT werk_id,art,bis FROM rueckmeldung WHERE bis > ?", jetzt()): ws[r["werk_id"]]["sperren"].append(r)
-    for r in db.alle("SELECT werk_id, COUNT(DISTINCT substr(am,1,10)) n FROM empfohlen WHERE am > ? GROUP BY werk_id",
-                     (datetime.now() - timedelta(days=5)).isoformat()): ws[r["werk_id"]]["gezeigt"] = r["n"]
+    for r in db.alle("SELECT werk_id,art,bis FROM rueckmeldung WHERE bis > ?", heute.isoformat(timespec="seconds")): ws[r["werk_id"]]["sperren"].append(r)
+    for r in db.alle("SELECT DISTINCT werk_id, substr(am,1,10) tag FROM empfohlen WHERE am > ?", (heute - timedelta(days=6 * MUEDE_TAGE)).isoformat()):
+        ws[r["werk_id"]]["gezeigt"] += .5 ** (max(0, (heute.date() - date.fromisoformat(r["tag"])).days) / MUEDE_TAGE)
     return list(ws.values())
 
 
@@ -148,10 +150,11 @@ def geschmack_punkte(w, lage, g) -> tuple[float, list]:
         if m not in g: continue
         b = g[m]["gesamt"] * gew
         if m == "romanze_dominant" and leicht_ok: b = max(b, 0)
-        if b < -.8: b *= 2
         teile.append((m, round(b, 3)))
-    roh = sum(b for _, b in teile) / (1 + .45 * max(0, sum(abs(b) > .05 for _, b in teile) - 2))
-    return .5 + .5 * math.tanh(roh / 2.4), sorted(teile, key=lambda t: -abs(t[1]))
+    # Geteilt durch die Wurzel der wirksamen Anzahl: Neutrales zählt nicht, viele kleine Beiträge schlagen nicht einen großen
+    betrag = sum(abs(b) for _, b in teile)
+    roh = sum(b for _, b in teile) * min(1, math.sqrt(sum(b * b for _, b in teile)) / betrag) if betrag else 0
+    return .5 + .5 * math.tanh(roh / WEITE), sorted(teile, key=lambda t: -abs(t[1]))
 
 
 def wuerfel(w, tag: str) -> float:
@@ -169,7 +172,7 @@ def bewerten(w, lage, g, einst, heute: datetime) -> dict:
     punkte = {k: round(GEWICHTE[k] * v, 4) for k, v in teile.items()}
     abzug = {}
     if w["status"] == "abgesetzt" and w["ende"] == "offen" and e.get("zustand") is None: abzug["absetzung"] = -.06
-    if w["gezeigt"]: abzug["wiederholung"] = -min(.18, .06 * w["gezeigt"])
+    if w["gezeigt"]: abzug["wiederholung"] = -round(min(MUEDE_MAX, MUEDE_JE * w["gezeigt"]), 4)
     # Nebenbei ist eine falsche Annahme zur Tonspur teurer, deshalb gehen bestätigte Titel vor
     if braucht_ton(lage) and ton_stand(w, einst["tonsprachen"]) == "wahrscheinlich": abzug["ton_unbestaetigt"] = -.12 if lage["modus"] == "nebenbei" else -.03
     if w["herkunft"] == "entdeckt": abzug["wenig_bekannt"] = -.05
@@ -180,13 +183,14 @@ def bewerten(w, lage, g, einst, heute: datetime) -> dict:
 
 # ---------- Auswahl ----------
 def aehnlich(a, b) -> float:
-    x, y = set(a["merkmale"]), set(b["merkmale"])
-    return len(x & y) / len(x | y) if x | y else 0
+    """Gemeinsames durch alles, nach Stärke gewogen: Was nur mitschwingt, macht zwei Werke nicht ähnlich."""
+    x, y = a["merkmale"], b["merkmale"]; alle = x.keys() | y.keys()
+    return sum(min(x.get(m, 0), y.get(m, 0)) for m in alle) / sum(max(x.get(m, 0), y.get(m, 0)) for m in alle) if alle else 0
 
 
 def empfehlen(db: Datenbank, lage: dict, eine=False, heute: datetime | None = None, merken=True, ohne=()) -> dict:
     heute, lage, einst = heute or datetime.now(), lage_pruefen(lage), db.einstellungen()
-    g, werke = geschmack(db), werke_laden(db)
+    g, werke = geschmack(db), werke_laden(db, heute)
     raus, rein = {}, []
     for w in werke:
         grund = "schon_gezeigt" if w["id"] in ohne else tor(w, lage, einst, heute)
@@ -198,21 +202,20 @@ def empfehlen(db: Datenbank, lage: dict, eine=False, heute: datetime | None = No
         gewaehlt.append((*rein[0], "favorit"))
     if not eine:
         def rest(): return [t for t in rein if all(t[0]["id"] != x[0]["id"] for x in gewaehlt)]
-        def abstand(t): return t[1]["summe"] - sum(.22 * aehnlich(t[0], x[0]) + .05 * (t[0]["art"] == x[0]["art"]) for x in gewaehlt)
+        def abstand(t): return t[1]["summe"] - sum(VIELFALT * aehnlich(t[0], x[0]) + .05 * (t[0]["art"] == x[0]["art"]) for x in gewaehlt)
         if rest(): gewaehlt.append((*max(rest(), key=abstand), "alternative"))
         # Dritter Platz: bewusster Seitenweg gegen die Filterblase, aber nur wenn er in die Lage passt
-        gesehen = vertrautheit(werke)
         neu = [t for t in rest() if not t[0]["e"].get("merken") and not t[0]["e"].get("neigung") and not t[0]["e"].get("zustand")
                and not t[0]["e"].get("komfort") and t[1]["summe"] > rein[0][1]["summe"] - .22]
         if neu and einst["neues_zeigen"]:
-            gewaehlt.append((*max(neu, key=lambda t: abstand(t) + .18 * neuheit(t[0], gesehen)), "seitenweg"))
+            gewaehlt.append((*max(neu, key=abstand), "seitenweg"))
         elif rest(): gewaehlt.append((*max(rest(), key=abstand), "alternative"))
     lieblinge = [w for w in werke if w["e"].get("neigung") == "positiv" or (w["e"].get("bewertung") or 0) >= 8]
     aus = []
     for platz, (w, p, rolle) in enumerate(gewaehlt, 1):
         aus.append({"werk_id": w["id"], "rolle": rolle, "punkte": p, "text": begruenden(w, p, lage, g, einst, lieblinge, rolle)})
         if merken:
-            db.tu("INSERT INTO empfohlen(werk_id,lage,platz,punkte,am) VALUES(?,?,?,?,?)", w["id"], json.dumps(lage), platz, p["summe"], jetzt())
+            db.tu("INSERT INTO empfohlen(werk_id,lage,platz,punkte,am) VALUES(?,?,?,?,?)", w["id"], json.dumps(lage), platz, p["summe"], heute.isoformat(timespec="seconds"))
     zurueck = [w for w in raus.get("ton_unbekannt", []) + raus.get("ton_nein", []) + raus.get("untertitel_spaeter", []) if w["e"].get("merken")]
     return {"lage": lage, "vorschlaege": aus, "im_rennen": len(rein), "ausgeklammert": {k: len(v) for k, v in raus.items()},
             "zurueckgestellt": [{"werk_id": w["id"], "titel": w["titel"], "ton": ton_stand(w, einst["tonsprachen"])} for w in zurueck]}
@@ -225,10 +228,6 @@ def vertrautheit(werke) -> dict:
         if w["e"].get("zustand") in ("fertig", "aktiv") or w["e"].get("bewertung"):
             for m in w["merkmale"]: z[m] = z.get(m, 0) + 1
     return z
-
-
-def neuheit(w, gesehen) -> float:
-    return sum(1 / (1 + gesehen.get(m, 0)) for m in w["merkmale"]) / max(1, len(w["merkmale"]))
 
 
 # ---------- Begründung ----------
