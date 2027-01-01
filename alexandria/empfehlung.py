@@ -47,7 +47,15 @@ def lage_vorschlag(wann: datetime, letzte: dict | None = None) -> dict:
 
 
 # ---------- Geschmack ----------
-def geschmack(db: Datenbank) -> dict:
+class Geschmack(dict):
+    """Eigenschaft -> Stand. `mitte` ist der durchschnittliche Geschmackswert der Bibliothek.
+
+    Wer im Interview viel Gutes nennt, findet fast alles gut. Ohne diesen Bezug drängen sich dann alle Titel am oberen Ende.
+    """
+    mitte = 0.0
+
+
+def geschmack(db: Datenbank) -> Geschmack:
     """Startstufe aus dem Interview plus Gelerntes. Wird immer frisch berechnet, daher jederzeit umkehrbar.
 
     Gelernt wird nur aus Bewertungen, Favoriten und "grundsätzlich uninteressant".
@@ -64,8 +72,21 @@ def geschmack(db: Datenbank) -> dict:
     zahl = {}
     for x, _, _ in werke.values():
         for k in x: zahl[k] = zahl.get(k, 0) + 1
-    return {k: {**m, "gelernt": round(gelernt.get(k, 0), 3), "belege": zahl.get(k, 0), "gesamt": round(start[k] + gelernt.get(k, 0), 3)}
-                      for k, m in merkmale.items()}
+    g = Geschmack({k: {**m, "gelernt": round(gelernt.get(k, 0), 3), "belege": zahl.get(k, 0), "gesamt": round(start[k] + gelernt.get(k, 0), 3)}
+                      for k, m in merkmale.items()})
+    bibliothek = {}
+    for r in db.alle("SELECT m.werk_id, m.merkmal, m.gewicht FROM werk_merkmal m JOIN werk w ON w.id=m.werk_id WHERE w.geloescht=0 AND w.versteckt=0"):
+        bibliothek.setdefault(r["werk_id"], {})[r["merkmal"]] = r["gewicht"]
+    if bibliothek: g.mitte = sum(rohwert([g[m]["gesamt"] * n for m, n in x.items() if m in g]) for x in bibliothek.values()) / len(bibliothek)
+    return g
+
+
+def rohwert(beitraege: list[float]) -> float:
+    """Summe in Notenpunkten, geteilt durch die Wurzel der wirksamen Anzahl.
+
+    Neutrales zählt nicht mit, und viele kleine Beiträge schlagen nicht einen großen."""
+    betrag = sum(map(abs, beitraege))
+    return sum(beitraege) * min(1, math.sqrt(sum(b * b for b in beitraege)) / betrag) if betrag else 0.0
 
 
 # ---------- Laden ----------
@@ -151,10 +172,7 @@ def geschmack_punkte(w, lage, g) -> tuple[float, list]:
         b = g[m]["gesamt"] * gew
         if m == "romanze_dominant" and leicht_ok: b = max(b, 0)
         teile.append((m, round(b, 3)))
-    # Geteilt durch die Wurzel der wirksamen Anzahl: Neutrales zählt nicht, viele kleine Beiträge schlagen nicht einen großen
-    betrag = sum(abs(b) for _, b in teile)
-    roh = sum(b for _, b in teile) * min(1, math.sqrt(sum(b * b for _, b in teile)) / betrag) if betrag else 0
-    return .5 + .5 * math.tanh(roh / WEITE), sorted(teile, key=lambda t: -abs(t[1]))
+    return .5 + .5 * math.tanh((rohwert([b for _, b in teile]) - getattr(g, "mitte", 0)) / WEITE), sorted(teile, key=lambda t: -abs(t[1]))
 
 
 def wuerfel(w, tag: str) -> float:

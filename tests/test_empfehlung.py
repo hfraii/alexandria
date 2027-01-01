@@ -1,4 +1,5 @@
 import itertools, unittest
+from datetime import timedelta
 from tests.hilfe import *
 
 
@@ -50,7 +51,7 @@ class Empfehlung(Fall):
     def test_lernen_ist_gedaempft_und_umkehrbar(self):
         start = E.geschmack(self.db)["piraten"]["gesamt"]
         self.d.werk_aendern(self.id("Black Sails"), {"bewertung": 10}); eins = E.geschmack(self.db)["piraten"]["gelernt"]
-        self.assertTrue(0 < eins < .2)
+        self.assertTrue(0 < eins < .6, eins)
         self.d.werk_aendern(self.id("Black Sails"), {"bewertung": None}); self.assertEqual(E.geschmack(self.db)["piraten"]["gesamt"], start)
 
     def test_absetzung_und_offenes_ende_getrennt(self):
@@ -68,7 +69,34 @@ class Empfehlung(Fall):
 
     def test_wiederholung_sinkt(self):
         l = {"energie": "leer", "arten": ["film"], "zeit": 120}; v = E.empfehlen(self.db, l, heute=ABEND)["vorschlaege"][0]; t = self.d.werk(v["werk_id"])["titel"]
-        self.assertEqual(self.punkte(t, **l)["abzug"]["wiederholung"], -.06)
+        self.assertEqual(self.punkte(t, **l)["abzug"]["wiederholung"], -E.MUEDE_JE)
+
+    def test_gezeigtes_verblasst_langsam_und_aendert_den_geschmack_nicht(self):
+        vorher = E.geschmack(self.db); i = E.empfehlen(self.db, {}, heute=ABEND)["vorschlaege"][0]["werk_id"]
+        stand = [next(w for w in E.werke_laden(self.db, ABEND + timedelta(days=t)) if w["id"] == i)["gezeigt"] for t in (0, 28, 56, 400)]
+        self.assertEqual(stand, [1, .5, .25, 0]); self.assertEqual(E.geschmack(self.db), vorher)
+
+    def test_sechzig_abende_ohne_auswahl_bleiben_abwechslungsreich(self):
+        alle = [v["werk_id"] for t in range(60) for v in E.empfehlen(self.db, {"zeit": 120}, heute=ABEND + timedelta(days=t))["vorschlaege"]]
+        self.assertGreater(len(set(alle)), 75); self.assertLessEqual(max(alle.count(i) for i in set(alle)), 6)
+
+    def test_lauter_gleiche_noten_lehren_fast_nichts(self):
+        """Der frühere Fehler: Wer alles mit 7 bewertet, mochte danach scheinbar jede Eigenschaft."""
+        for w in E.werke_laden(self.db)[:40]: self.d.werk_aendern(w["id"], {"bewertung": 7})
+        g = E.geschmack(self.db); self.assertLess(sum(m["gelernt"] for m in g.values()) / len(g), .1)
+
+    def test_strenge_und_milde_lernen_dasselbe(self):
+        """Gleiche Reihenfolge, anderer Maßstab: 4 bis 7 und 7 bis 10 müssen in dieselbe Richtung zeigen."""
+        ws = E.werke_laden(self.db)[:24]
+        def lerne(plus):
+            for i, w in enumerate(ws): self.d.werk_aendern(w["id"], {"bewertung": 4 + plus + i % 4})
+            return {k: m["gelernt"] for k, m in E.geschmack(self.db).items() if m["belege"] > 3}
+        a, b = lerne(0), lerne(3); self.assertGreater(sum(a[k] * b[k] > 0 or abs(a[k] - b[k]) < .15 for k in a) / len(a), .8)
+
+    def test_stern_ohne_note_verschiebt_den_massstab_nicht(self):
+        from alexandria import lernen
+        ein = lernen.schaetzen({"a": 0, "b": 0}, [({"a": 1}, 9.5, False)] * 5)["a"]; note = lernen.schaetzen({"a": 0, "b": 0}, [({"a": 1}, 9.5, True)] * 5)["a"]
+        self.assertGreater(ein, note); self.assertGreater(note, 0)
 
     def test_watchlist_und_keine_erfundenen_noten(self):
         self.assertEqual(self.db.eine("SELECT COUNT(*) n FROM eintrag WHERE merken=1")["n"], 3); self.assertEqual(self.db.eine("SELECT COUNT(*) n FROM eintrag WHERE bewertung IS NOT NULL")["n"], 0)

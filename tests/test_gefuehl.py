@@ -55,7 +55,7 @@ class Gefuehl(Fall):
 
     def test_neutrales_verwaessert_den_geschmack_nicht(self):
         g = {"a": {"gesamt": 1}, "b": {"gesamt": .6}, **{f"n{i}": {"gesamt": 0} for i in range(9)}}; l = E.lage_pruefen({}); w = {"merkmale": {"a": 1, "b": 1}}
-        self.assertEqual(E.geschmack_punkte(w, l, g)[0], E.geschmack_punkte({"merkmale": {**w["merkmale"], **{f"n{i}": 1 for i in range(9)}}}, l, g)[0])
+        self.assertAlmostEqual(E.geschmack_punkte(w, l, g)[0], E.geschmack_punkte({"merkmale": {**w["merkmale"], **{f"n{i}": 1 for i in range(9)}}}, l, g)[0])
 
 
 if __name__ == "__main__": unittest.main()

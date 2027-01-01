@@ -129,9 +129,9 @@ def passung(merkmale: dict, g: dict) -> dict:
     """Eigene Skala neben den vier Werten. Ohne bekannte Eigenschaften steht „unbekannt“."""
     teile = [(k, g[k]["gesamt"] * n) for k, n in merkmale.items() if k in g and abs(g[k]["gesamt"] * n) > .05]
     if not teile: return {"text": "unbekannt", "gruende": []}
-    p, _ = E.geschmack_punkte({"merkmale": merkmale}, E.lage_pruefen({}), g)
+    p, _ = E.geschmack_punkte({"merkmale": merkmale}, E.lage_pruefen({}), dict(g))      # dict: hier zählt das Gespräch für sich, nicht der Vergleich mit der Bibliothek
     gut = p >= .5; l = sorted((t for t in teile if (t[1] > 0) == gut and t[0] not in NICHT_WAEHLBAR), key=lambda t: -abs(t[1]))[:2]
-    return {"text": "hoch" if p >= .68 else "mittel" if p >= .52 else "niedrig", "gruende": [g[k]["name"] for k, _ in l], "dafuer": gut}
+    return {"text": "hoch" if p >= .8 else "mittel" if p >= .54 else "niedrig", "gruende": [g[k]["name"] for k, _ in l], "dafuer": gut}
 
 
 def einstieg(w) -> str | None:
