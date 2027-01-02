@@ -1,6 +1,6 @@
 # Android-App
 
-**Stand 1. Januar 2027:** Die Probefassung ist gebaut und hat im Emulator (Android 15, x86_64) alle Prüfungen bestanden: mit Netz, im Flugmodus und nach einem Neustart des Geräts. [Protokoll](https://github.com/hfraii/alexandria/actions/runs/53172370489). Auf einem echten Handy startet sie und zeigt die Halle. **Dort noch nicht geprüft:** Offlinebetrieb, Import und Neustart.
+**Stand 1.0.0:** dauerhaft signiert und aktualisierbar. Im Emulator (Android 15) geprüft sind Kern, Oberfläche, Flugmodus, Neustart, Abgleich mit einem echten PC-Programm und Aktualisierung mit Datenerhalt.
 
 ## Aufbau
 `MainActivity.java` startet `alexandria.android.starten()` im selben Prozess und zeigt die vorhandene Oberfläche in einer WebView. Der Kern hört nur auf 127.0.0.1 und verlangt ein Geheimnis, das bei jedem Start neu entsteht. Andere Apps auf dem Handy bekommen „Kein Zugang“.
@@ -24,26 +24,22 @@
 
 Nicht abgedeckt: Verhalten deines Handymodells, Akkuregeln des Herstellers, echte Online-Quellen. Das zeigt erst die Probe auf deinem Gerät.
 
-Die Probefassung trägt bei jedem Bau einen anderen Wegwerfschlüssel. Eine neue lässt sich nicht über die alte installieren, sie muss vorher deinstalliert werden, und dabei gehen ihre Daten verloren. Deshalb ist sie nur zum Ausprobieren.
+| Abgleich | koppeln, in beide Richtungen ändern, PC aus, PC wieder an. Der PC wird im WLAN selbst gefunden |
+| Aktualisierung | fertige App signiert installieren, neuere darüber, Daten noch da. Ein fremder Schlüssel wird abgewiesen |
+
+Die Probefassung („Alexandria Probe“) ist nur zum Testen und steht neben der echten App. Sie kann weg.
 
 ## Signaturschlüssel
-Er beweist Android, dass eine neue Version vom selben Absender kommt. Geht er verloren, lässt sich die App nur noch neu installieren. Exportiere dann vorher deine Daten.
+Er beweist Android, dass eine neue Version vom selben Absender kommt. Geht er verloren, lässt sich die App nur noch neu installieren. Gleiche dann vorher mit dem PC ab.
 
-1. In PowerShell im Projektordner: `powershell -ExecutionPolicy Bypass -File werkzeuge\schluessel_erstellen.ps1`
-2. Das Passwort denkst du dir aus und speicherst es im Passwortmanager. Nie in den Chat, auch nicht an Claude.
-3. Die Datei `alexandria.p12` liegt danach in `Alexandria-Schluessel` in deinem Benutzerordner. Kopie auf einen USB-Stick.
-4. Bei GitHub unter Settings, Secrets and variables, Actions: als *Secret* `ALEXANDRIA_SCHLUESSEL_BASE64` und `ALEXANDRIA_PASSWORT`, als *Variable* `ALEXANDRIA_FINGERABDRUCK`.
+Er liegt auf dem PC in `privat/signatur/` und verlässt ihn nicht, auch nicht zu GitHub. Er hat kein Passwort. Wer die Datei hat, könnte eine App als Alexandria ausgeben. Deshalb: eine Kopie auf einen USB-Stick, nie hochladen.
 
-GitHub zeigt Secrets nicht wieder an, der Bau löscht die Datei danach. Er vergleicht außerdem den Fingerabdruck und bricht bei einem falschen Schlüssel ab. Das Skript ist noch nicht auf einem Windows-PC gelaufen.
+## Neue Version bauen
+1. Version in `alexandria/__init__.py` erhöhen, sonst nimmt Android sie nicht an
+2. GitHub, Actions, „Android“, „Run workflow“. Ergebnis: `Alexandria-unsigniert.apk` und Prüfbericht
+3. Auf dem PC: `python werkzeuge/app_signieren.py signieren privat/signatur Alexandria-unsigniert.apk Alexandria-X.Y.Z.apk` (braucht `openssl`)
+4. Über die alte App installieren
 
-## Ablauf, sobald du freigibst
-1. GitHub in den Claude-Einstellungen verbinden (nur du)
-2. Repository anlegen
-3. `werkzeuge/repo_pruefen.py` über Dateien und Historie, dann ein einziger Erst-Commit mit neutralem Absender
-4. Android, „Run workflow“, `probe`. Ergebnis: App-Datei, Prüfbericht, Bildschirmfotos
-5. Probe auf deinem Handy. Sie heißt „Alexandria Probe“ und steht neben der späteren echten App.
-6. Erst danach der dauerhafte Schlüssel und `fertig`
-
-**Öffentlich:** Das Repository ist bewusst öffentlich. Quelltext, Bauprotokolle und gebaute App-Dateien kann jeder ansehen. Deshalb gehört nichts Persönliches hinein, auch nicht in Fehlermeldungen oder Commit-Texte. Fremde Vorschläge (Pull Requests) lösen keinen Bau aus und kommen nicht an die Secrets.
+**Öffentlich:** Das Repository ist bewusst öffentlich. Quelltext, Bauprotokolle und gebaute App-Dateien kann jeder ansehen. Deshalb gehört nichts Persönliches hinein, auch nicht in Fehlermeldungen oder Commit-Texte. Fremde Vorschläge (Pull Requests) lösen keinen Bau aus.
 
 **Kosten:** keine. Ein voller Lauf dauert geschätzt 15 bis 25 Minuten.

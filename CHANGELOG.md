@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.0.0 (2. Januar 2027)
+
+- **PC und Handy gleichen sich ab**, verschlüsselt und nur im eigenen WLAN. Koppeln mit einem Code, danach von selbst
+- **Dauerhaft signierte Android-App.** Neue Versionen lassen sich über die alte installieren, die Daten bleiben
+- Enthält alles aus der Vorschau 0.4: großer Katalog, „Ich vermisse dieses Gefühl“, Agora, Theatre, Anstehend, neues Empfehlungssystem
+- Zugriff über den Handybrowser bleibt als Notlösung, ist aber als unverschlüsselt gekennzeichnet
+
 ## 0.4.2 (Vorschau, 2. Januar 2027)
 
 - Neues Lernen aus Bewertungen: Der persönliche Maßstab zählt, und Eigenschaften teilen sich den Verdienst

@@ -29,3 +29,5 @@
 27. **Regler der Empfehlung nur nach Messung ändern.** Sie stammen aus Versuchen an echten Lesern mit vorher festgelegtem Plan. Was keinen Nutzen zeigte, kam nicht hinein, auch wenn die Literatur es nahelegt.
 28. **Gewicht der Lage bleibt, bis es Daten gibt.** Es ist eine Annahme, und der Bericht sagt das.
 29. **Publikumsnoten sind erlaubt, Popularität nicht.** Freigegeben am 2. Januar 2027. Vorgesehen ist ein kleines Gewicht von 0,25, damit Nischen sichtbar bleiben. Eingebaut wird erst, wenn die Quelle geklärt ist.
+30. **Gemeinsamer Schlüssel statt Zertifikat.** Python kann ohne Zusatzpakete keine Zertifikate erzeugen, aber seit 3.13 TLS mit gemeinsamem Schlüssel. Das ist einfacher und beweist gleich beide Seiten.
+31. **Signiert wird auf dem PC der Nutzerin.** So muss der Schlüssel nie zu GitHub, und niemand muss Passwörter hinterlegen. Dafür ersetzt ein kleines eigenes Werkzeug Googles `apksigner`. Jeder Bau prüft es gegen das Original.

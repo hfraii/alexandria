@@ -70,4 +70,4 @@ Abzüge: abgesetzt mit offenen Fäden, schon gezeigt (8 je Tag, höchstens 40, v
 
 ## Sicherheit
 
-Der PC-Server hört nur auf 127.0.0.1. Der zweite fürs Heimnetz startet nur auf Wunsch und verlangt ein Geheimnis aus der Kopplung. Hostnamen werden geprüft, Änderungen brauchen einen eigenen Kopfeintrag, fremde Bilder kommen nur von den Adressen der jeweiligen Quelle. Import, Export, Wiederherstellung und Kopplung gehen nur am PC. Die Verbindung im Heimnetz ist unverschlüsselt.
+Der PC-Server hört nur auf 127.0.0.1. Die verschlüsselte Leitung zur App (`leitung.py`, siehe `docs/ABGLEICH.md`) öffnet erst mit der ersten Kopplung. Der unverschlüsselte Zugang für Handybrowser startet nur auf Wunsch und verlangt ein Geheimnis aus der Kopplung. Hostnamen werden geprüft, Änderungen brauchen einen eigenen Kopfeintrag, fremde Bilder kommen nur von den Adressen der jeweiligen Quelle. Import, Export, Wiederherstellung und Kopplung gehen nur am PC. Die Verbindung im Heimnetz ist unverschlüsselt.

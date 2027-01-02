@@ -1,5 +1,7 @@
 # Hinweise für den Audit
 
+> Historisch: Stand 0.2.0. Was seitdem dazukam, steht in `CHANGELOG.md`.
+
 Version 0.2.0, 1. Januar 2027. Dieses Dokument sagt, was behauptet wird, womit man es nachprüft und was nicht stimmt oder fehlt.
 
 ## Nachprüfen

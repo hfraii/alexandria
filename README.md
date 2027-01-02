@@ -33,7 +33,15 @@ Keine dieser Quellen weiß, ob es eine deutsche Tonspur gibt. Das bestätigst du
 
 ## Auf dem Android-Handy
 
-Optionen, Android, „Im Heimnetz erreichbar machen“, dann „Handy koppeln“ und den Code scannen. Fragt die Windows-Firewall, erlaube nur private Netzwerke. Der PC muss laufen und im selben WLAN sein. Über das Browsermenü kannst du Alexandria auf den Startbildschirm legen.
+Die App läuft auch ohne PC. Sind beide im selben WLAN und Alexandria am PC geöffnet, halten sie sich gegenseitig auf dem neuesten Stand.
+
+1. `Alexandria-1.0.0.apk` aufs Handy kopieren und antippen. Android fragt einmal, ob es Apps aus dieser Quelle installieren darf.
+2. Am PC: Optionen, „Handy-App koppeln“. Fragt die Windows-Firewall, erlaube private Netzwerke.
+3. In der App: Optionen, Code eintippen, „Koppeln“.
+
+Danach geht alles von selbst: beim Öffnen der App, nach Änderungen und sonst alle fünf Minuten, solange die App offen ist. Cover wandern nicht mit, die lädt jedes Gerät selbst. Hast du auf beiden Geräten unabhängig dasselbe geändert, fragt Alexandria unter „Kurz klären“ nach.
+
+Neue Versionen installierst du einfach über die alte. Deine Daten bleiben.
 
 ## Deine Daten
 
@@ -45,5 +53,5 @@ Export und Import findest du in den Optionen. Der TMDB-Schlüssel ist nie im Exp
 
 - **Zurück zur Version davor**: Alexandria beenden, `daten/alexandria.db` beiseitelegen, die Datei aus `daten/sicherungen/` mit der Endung `_migration.db` als `daten/alexandria.db` kopieren und den alten Programmordner benutzen. Was du seit der Umstellung eingetragen hast, fehlt dort.
 - **Anschluss belegt**: in der Eingabeaufforderung `"Alexandria starten.bat" --port 8900`.
-- **Handy kommt nicht durch**: Viele VPNs sperren das Heimnetz. VPN am PC trennen und noch einmal koppeln.
+- **Handy kommt nicht durch**: Viele VPNs und Gast-WLANs sperren das Heimnetz. VPN trennen und noch einmal versuchen. Sonst in der App unter „PC wird nicht gefunden?“ die Adresse des PCs eingeben.
 - **Seite sagt „Alexandria antwortet nicht“**: Das Startfenster wurde geschlossen.

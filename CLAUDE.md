@@ -13,6 +13,7 @@ Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfl
 - Vor jedem Commit: `python werkzeuge/repo_pruefen.py`
 - Bedienung in fünf Größen: `python werkzeuge/oberflaeche_pruefen.py` (braucht playwright und Chrome)
 - Katalog bauen: `python werkzeuge/saat_bauen.py` nach Änderungen an `saat/katalog_quelle.py`, `katalog_zwei.py` oder `deutung.py`
+- App signieren: `python werkzeuge/app_signieren.py`, siehe `docs/ANDROID.md`. Der Schlüssel in `privat/signatur/` verlässt den PC nie und wird nie ausgegeben
 - Halle: Bilder in `web/bilder/halle-*.webp`, Bewegung in `web/js/licht.js`. Die Skripte `werkzeuge/halle_*.py` und `bogen.py` gehören zur früheren Halle und nicht mehr ausführen.
 
 ## Regeln, die nicht verhandelbar sind
