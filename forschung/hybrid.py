@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from teil_a import HIER, REGLER, interview, ki, neu, paare, top3, welt
 T, S, F, MU, SMU = (REGLER[k] for k in ("tau", "sigma", "form", "mu", "smu"))
-WERTE = {"C": None, "fest": None, "menge": None, "person": None}      # werden nach `wahl` eingetragen und dann nicht mehr geändert
+WERTE = {"C": 5, "fest": 2, "menge": (3, 1.5, 10), "person": (2, .5)}      # gewählt an 900 Entwicklungslesern der Bücher, seitdem fest, auch für Filme
 STUFE = .25
 
 
@@ -48,7 +48,7 @@ def publikum(R, n, ohne, C, anteil=1.0, same=1):
     """Publikumsnote als Abweichung vom Mittel und Stimmenzahl, ohne die geprüften Leser."""
     r = R[~np.isin(R[:, 0], ohne)]
     if anteil < 1: r = r[np.random.default_rng(same).random(len(r)) < anteil]
-    m = r[:, 2].mean(); z = np.bincount(r[:, 1], minlength=n); return np.bincount(r[:, 1], r[:, 2] - m, n) / (z + C), z
+    m = r[:, 2].mean(); z = np.bincount(r[:, 1], minlength=n); return np.bincount(r[:, 1], r[:, 2] - m, n) / np.maximum(1e-9, z + C), z
 
 
 def gemeinsam(X, q, b, y, p, g0, sg):
@@ -110,8 +110,8 @@ if __name__ == "__main__":
     if was == "wahl":
         D = daten("buch", o); wer = leute("buch", D[2], False, 900, 41); ns = (0, 3, 10, 20, 40); z = lambda e, v: np.mean([np.nanmean(e[v, n, True][:, 0]) for n in ns])
         for C in (0, 5, 20, 50): e = messen("buch", D, wer, 41, {"w1": fest(1)}, (10,), C, anteil=.01); f = messen("buch", D, wer, 41, {"w1": fest(1)}, (10,), C); print("C", C, "1 % der Stimmen", np.nanmean(e["w1", 10, True][:, 0]).round(4), "alle", np.nanmean(f["w1", 10, True][:, 0]).round(4), flush=True)
-        vf = {"personal": personal, "publikum": nur_publikum, "gleichstand": gleichstand, **{f"fest {w}": fest(w) for w in (.25, .5, .75, 1, 1.5, 2, 3)}, **{f"menge {w}": nach_menge(w) for w in ((1, .5, 10), (2, .5, 10), (2, 1, 10), (3, 1, 10), (.5, 1.5, 10), (1, 2, 10), (1, 3, 20))}, **{f"person {a} {b}": je_person(a, b) for a in (.75, 1, 1.25) for b in (0, .25, .5, 1)}}
-        e = messen("buch", D, wer, 41, vf, ns, 20)
+        vf = {"personal": personal, "publikum": nur_publikum, "gleichstand": gleichstand, **{f"fest {w}": fest(w) for w in (.25, .5, .75, 1, 1.5, 2, 3)}, **{f"menge {w}": nach_menge(w) for w in ((1, .5, 10), (2, .5, 10), (2, 1, 10), (3, 1, 10), (.5, 1.5, 10), (1, 2, 10), (1, 3, 20), (3, 1.5, 10), (3, 1.5, 20), (1.5, 2, 10), (3, 2, 10))}, **{f"person {a} {b}": je_person(a, b) for a in (1, 1.25, 1.5, 2) for b in (0, .25, .5, 1)}}
+        e = messen("buch", D, wer, 41, vf, ns, 5)
         for v in sorted(vf, key=lambda v: -z(e, v)): print(f"{v:22}", round(z(e, v), 4), [round(np.nanmean(e[v, n, True][:, 0]), 4) for n in ns], "drei", round(np.mean([np.nanmean(e[v, n, True][:, 1]) for n in ns]), 3), "Nische", round(np.nanmean(e[v, 10, True][:, 2]), 3))
         sys.exit()
     V = {"persönlich": personal, "Publikum": nur_publikum, **{f"w {w}": fest(w) for w in (.25, .5, 1, 2)}, "fest": fest(WERTE["fest"]), "Gleichstand": gleichstand, "nach Menge": nach_menge(WERTE["menge"]), "je Person": je_person(*WERTE["person"])}; aus = {}
