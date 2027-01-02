@@ -74,13 +74,15 @@ def aktualisieren(alt, neu, fremd):
     def start(name):
         adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", f"{FERTIG}/app.alexandria.MainActivity"); time.sleep(45); log = adb("logcat", "-d", "-v", "raw", "-s", "ALEXANDRIA:*", "AndroidRuntime:E"); assert "FATAL" not in log and "fehlgeschlagen" not in log, log[-4000:]
         (ZIEL / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", roh=True)); adb("shell", "am", "force-stop", FERTIG)
+        pfad = f"/data/data/{FERTIG}/files/daten/alexandria.db"
         with tempfile.TemporaryDirectory() as t:
-            for f in ("alexandria.db", "alexandria.db-journal"): adb("pull", f"/data/data/{FERTIG}/files/daten/{f}", f"{t}/{f}", muss=False)
-            v = sqlite3.connect(f"{t}/alexandria.db"); r = [v.execute("SELECT wert FROM einstellung WHERE schluessel='geraet_id'").fetchone()[0], v.execute("SELECT COUNT(*) FROM werk").fetchone()[0], v.execute("PRAGMA integrity_check").fetchone()[0]]; v.close(); return r
+            adb("pull", pfad, f"{t}/a.db"); v = sqlite3.connect(f"{t}/a.db"); m = v.execute("SELECT wert FROM einstellung WHERE schluessel='pruefmarke'").fetchone(); r = [v.execute("SELECT COUNT(*) FROM werk").fetchone()[0], v.execute("PRAGMA integrity_check").fetchone()[0]]
+            if not m: v.execute("INSERT INTO einstellung VALUES('pruefmarke','\"bleibt\"')"); v.commit()
+            v.close(); (None if m else adb("push", f"{t}/a.db", pfad)); return [m and m[0], *r]
     version = lambda: re.search(r"versionCode=(\d+)", adb("shell", "dumpsys", "package", FERTIG))[1]
     adb("root"); time.sleep(4); adb("wait-for-device"); adb("uninstall", FERTIG, muss=False); adb("install", alt); a, va = start("fertig"), version()
     r = subprocess.run(["adb", "install", "-r", fremd], capture_output=True, text=True); assert r.returncode or "INCOMPATIBLE" in r.stdout + r.stderr, r.stdout; assert version() == va
-    adb("install", "-r", neu); b, vb = start("aktualisiert"), version(); print("aktualisierung", va, a, "->", vb, b); assert a == b and int(vb) > int(va) and a[1] > 300 and a[2] == "ok"; print("Aktualisierung bestanden.")
+    adb("install", "-r", neu); b, vb = start("aktualisiert"), version(); print("aktualisierung", va, a, "->", vb, b); assert a == [None, *b[1:]] and b[0] == '"bleibt"' and int(vb) > int(va) and b[1] > 300 and b[2] == "ok"; print("Aktualisierung bestanden.")
 
 
 def main():
