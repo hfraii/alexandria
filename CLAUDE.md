@@ -3,7 +3,7 @@
 Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfläche, Code und Dokumenten: Deutsch. Arbeite nur in diesem Ordner.
 
 ## Zuerst lesen
-`docs/ARCHITEKTUR.md`, `docs/DESIGN.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ABGLEICH.md`, `docs/ANDROID.md`, `docs/PLAN-AUSBAU.md`, `docs/AUDIT.md`, `docs/QUELLEN.md`, `docs/GESCHMACK.md`, `docs/AGORA.md`, `docs/EMPFEHLUNG-BERICHT.md`, `ROADMAP.md`.
+`docs/ARCHITEKTUR.md`, `docs/DESIGN.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/ABGLEICH.md`, `docs/ANDROID.md`, `docs/PLAN-AUSBAU.md`, `docs/AUDIT.md`, `docs/QUELLEN.md`, `docs/GESCHMACK.md`, `docs/AGORA.md`, `docs/EMPFEHLUNG-BERICHT.md`, `docs/HYBRID-BERICHT.md`, `ROADMAP.md`.
 
 ## Befehle
 - Start: `python starten.py --ohne-browser --daten /tmp/probe` (nie mit `daten/` testen, dort liegen echte Daten)
@@ -28,7 +28,7 @@ Alexandria ist eine private Medienbibliothek für eine Person. Sprache in Oberfl
 
 10. Der Kern muss auch auf Android laufen (Chaquopy): nur Standardbibliothek, keine festen Windows-Pfade, kein Zugriff auf Browser oder Dateisystem außerhalb des übergebenen Datenordners.
 11. Dauerhaftes wird nur über `buch.py` geändert, nie per UPDATE auf `werk`, `eintrag`, `verlauf` und die übrigen Ansichtstabellen. Die nächste Neuberechnung würde es verwerfen. Die Werk-ID (`uid`) wird nie geändert oder aus Titel, Jahr oder Art berechnet.
-12. Popularität und persönliche Passung werden nie zu einer Zahl verrechnet. Ohne Daten steht „keine Daten“.
+12. Popularität (Zahl der Stimmen) bringt nie Punkte. Die Publikumsbewertung darf seit dem 2. Januar 2027 mit der persönlichen Passung kombiniert werden, wenn beide einzeln sichtbar bleiben und das Gewicht aus einem Versuch stammt (`docs/HYBRID-BERICHT.md`). Ohne Daten steht „keine Daten“.
 13. Kein Auslesen von Webseiten ohne Erlaubnis (TikTok, Reddit, Kinoportale, Streamingdienste).
 
 14. Nichts annehmen, was die Nutzerin getan hat. Genannt ist nicht gesehen, ausgewählt ist nicht geschaut, wahrscheinlich ist nicht bestätigt.

@@ -28,3 +28,4 @@
 26. **Neutrale Eigenschaften verwässern den Geschmack nicht.** Sonst hätte das feinere Vokabular alle Punkte gedrückt.
 27. **Regler der Empfehlung nur nach Messung ändern.** Sie stammen aus Versuchen an echten Lesern mit vorher festgelegtem Plan. Was keinen Nutzen zeigte, kam nicht hinein, auch wenn die Literatur es nahelegt.
 28. **Gewicht der Lage bleibt, bis es Daten gibt.** Es ist eine Annahme, und der Bericht sagt das.
+29. **Publikumsnoten sind erlaubt, Popularität nicht.** Freigegeben am 2. Januar 2027. Vorgesehen ist ein kleines Gewicht von 0,25, damit Nischen sichtbar bleiben. Eingebaut wird erst, wenn die Quelle geklärt ist.

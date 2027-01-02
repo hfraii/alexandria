@@ -57,3 +57,9 @@ Festgelegt am 2. Januar 2027, bevor eine Kombination gerechnet wurde. Bekannt wa
 ## Grenzen, die schon jetzt feststehen
 
 Publikum und Prüfleser stammen von derselben Plattform. In Wirklichkeit käme die Publikumsnote von fremden Leuten, der Gewinn ist hier also eher zu groß. Gemessen wird nur an Werken, die der Leser sich selbst ausgesucht hat.
+
+## Abweichungen
+
+1. Die Suche nach Reglern lief in zwei Runden. In der zweiten wurde das Gitter für „nach Menge“ und „je Person“ erweitert, weil ihre besten Werte am Rand lagen. Beide Runden nur an Entwicklungslesern.
+2. Zusätzlich gerechnet: Filme mit 10 % der Stimmen.
+3. Bei K6 fällt der Wert der Bücher auf 4,98 Punkte, also rechnerisch knapp unter die Grenze. Das Ergebnis „widerlegt“ stützt sich auf die Filme.

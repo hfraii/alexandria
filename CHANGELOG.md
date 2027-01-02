@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht (Zweig `empfehlung`)
+## 0.4.2 (Vorschau, 2. Januar 2027)
 
 - Neues Lernen aus Bewertungen: Der persönliche Maßstab zählt, und Eigenschaften teilen sich den Verdienst
 - Gezeigtes bleibt über Wochen im Gedächtnis, ohne den Geschmack zu ändern

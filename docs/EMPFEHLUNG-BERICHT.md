@@ -1,5 +1,7 @@
 # Empfiehlt Alexandria jetzt besser? Abschlussbericht für Mica
 
+> **Korrigiert am 2. Januar 2027.** H8 war über alle Plätze gerechnet statt nur über den dritten. Die Zahlen zu H8 sind berichtigt, die Folgerung bleibt. Einzelheiten und der Versuch mit Publikumsnoten: `docs/HYBRID-BERICHT.md`.
+
 1. und 2. Januar 2027, Zweig `empfehlung`, von Claude. Bestehende Installation und Vorschau sind unverändert.
 
 ## Kurzfassung
@@ -47,7 +49,7 @@ Ein erfundener Nutzer, der so urteilt, wie der Algorithmus rechnet, bestätigt j
 | H5 | doppelt so viele Titel ohne Auswahl | **knapp bestätigt.** 86,6 statt 43,2. Die Regler waren auch auf diese Schwelle eingestellt |
 | H6 | Vorschläge nicht schlechter | **bestätigt, sogar besser.** +0,03 bis +0,08 Sterne, alle Intervalle über 0 |
 | H7 | mehr Breite | **teilweise.** In drei von vier Wahlweisen mehr Eigenschaften (+1,3 bis +4,3), bei „einer der drei“ kein sicherer Unterschied |
-| H8 | Seitenweg findet öfter unerwartet Gutes | **widerlegt.** Der Anteil sinkt in allen vier Wahlweisen um 1,6 bis 8,2 Punkte. Die Zahl verschiedener solcher Titel steigt, aber nur, weil insgesamt mehr gezeigt wird |
+| H8 | Seitenweg findet öfter unerwartet Gutes | **widerlegt.** Auf Platz 3 sinkt der Anteil in allen vier Wahlweisen um 6,5 bis 15,8 Punkte, alle Intervalle unter 0. Über alle Plätze sind es 1,6 bis 8,2. Der neue Seitenweg zeigt seltener Neuartiges. Die Zahl verschiedener Treffer steigt trotzdem, weil weniger wiederholt wird |
 
 Eckige Klammern: 95-%-Intervall. Teil A: 4.000 Leser. Teil B: 300 Leser mit dem echten Programmcode, 30 oder 60 Abende.
 
@@ -116,7 +118,7 @@ Zur Lesetiefe: Die Arbeiten ohne Vermerk lagen mir als automatische Zusammenfass
 
 ## Zu entscheiden
 
-1. **Soll Alexandria Durchschnittsnoten anderer nutzen?** Es wäre der größte einzelne Gewinn. Dagegen stehen die Regel, Beliebtheit und persönliche Passung nie zu verrechnen, und die Gefahr, Nischen zu verdrängen. Mein Vorschlag: getrennt anzeigen, etwa „kommt auch allgemein gut an“, und höchstens bei Gleichstand entscheiden lassen.
+1. **Soll Alexandria Durchschnittsnoten anderer nutzen?** Ja, so entschieden am 2. Januar 2027. Wie stark, untersucht `docs/HYBRID-BERICHT.md`. Mein früherer Vorschlag, sie nur bei Gleichstand zu nutzen, hat sich dort nicht bewährt.
 2. **Seitenweg neu denken.** Ein reiner Bonus für Unbekanntes trägt nicht. Ein Ansatz wäre „eine vertraute Stärke, sonst alles neu“. Das müsste erst geprüft werden.
 3. **Lage aus der Benutzung lernen.** Alexandria speichert Lage, Vorschlag und Auswahl schon heute. Nach etwa 50 Abenden mit Bewertung ließe sich erstmals prüfen, ob die 42 % stimmen.
 
