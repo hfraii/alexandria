@@ -28,3 +28,4 @@ build/
 *.apk
 *.aab
 _paket.zip
+/Sicherung*/

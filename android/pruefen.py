@@ -73,7 +73,7 @@ def aktualisieren(alt, neu, fremd):
     """Die fertige App: starten, darüber aktualisieren, Daten müssen bleiben. Ein fremder Schlüssel muss abgewiesen werden."""
     def start(name):
         adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", f"{FERTIG}/app.alexandria.MainActivity"); time.sleep(45); log = adb("logcat", "-d", "-v", "raw", "-s", "ALEXANDRIA:*", "AndroidRuntime:E"); assert "FATAL" not in log and "fehlgeschlagen" not in log, log[-4000:]
-        (ZIEL / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", roh=True)); adb("shell", "am", "force-stop", FERTIG)
+        bild = adb("exec-out", "screencap", "-p", roh=True); (ZIEL / f"{name}.png").write_bytes(bild); soll = (ZIEL / "online.png").stat().st_size; print(name, "Bild", len(bild), "Probefassung", soll); assert len(bild) > soll / 2, "Die Halle ist nicht zu sehen"; adb("shell", "am", "force-stop", FERTIG)
         pfad = f"/data/data/{FERTIG}/files/daten/alexandria.db"
         with tempfile.TemporaryDirectory() as t:
             adb("pull", pfad, f"{t}/a.db"); v = sqlite3.connect(f"{t}/a.db"); m = v.execute("SELECT wert FROM einstellung WHERE schluessel='pruefmarke'").fetchone(); r = [v.execute("SELECT COUNT(*) FROM werk").fetchone()[0], v.execute("PRAGMA integrity_check").fetchone()[0]]

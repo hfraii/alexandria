@@ -37,8 +37,8 @@ Er liegt auf dem PC in `privat/signatur/` und verlässt ihn nicht, auch nicht zu
 ## Neue Version bauen
 1. Version in `alexandria/__init__.py` erhöhen, sonst nimmt Android sie nicht an
 2. GitHub, Actions, „Android“, „Run workflow“. Ergebnis: `Alexandria-unsigniert.apk` und Prüfbericht
-3. Auf dem PC: `python werkzeuge/app_signieren.py signieren privat/signatur Alexandria-unsigniert.apk Alexandria-X.Y.Z.apk` (braucht `openssl`)
-4. Über die alte App installieren
+3. `alexandria.zip` dort herunterladen (Anmeldung bei GitHub nötig), dann auf dem PC Doppelklick auf `Handy-App fertigstellen.bat`
+4. Die entstandene `Alexandria-X.Y.Z.apk` aufs Handy kopieren und über die alte App installieren
 
 **Öffentlich:** Das Repository ist bewusst öffentlich. Quelltext, Bauprotokolle und gebaute App-Dateien kann jeder ansehen. Deshalb gehört nichts Persönliches hinein, auch nicht in Fehlermeldungen oder Commit-Texte. Fremde Vorschläge (Pull Requests) lösen keinen Bau aus.
 

@@ -35,7 +35,7 @@ Keine dieser Quellen weiß, ob es eine deutsche Tonspur gibt. Das bestätigst du
 
 Die App läuft auch ohne PC. Sind beide im selben WLAN und Alexandria am PC geöffnet, halten sie sich gegenseitig auf dem neuesten Stand.
 
-1. `Alexandria-1.0.0.apk` aufs Handy kopieren und antippen. Android fragt einmal, ob es Apps aus dieser Quelle installieren darf.
+1. Die App gibt es bei [GitHub unter Actions](https://github.com/hfraii/alexandria/actions/workflows/android.yml) als `alexandria.zip`. Nach dem Herunterladen Doppelklick auf `Handy-App fertigstellen.bat`. Dann `Alexandria-1.0.0.apk` aufs Handy kopieren und antippen. Android fragt einmal, ob es Apps aus dieser Quelle installieren darf.
 2. Am PC: Optionen, „Handy-App koppeln“. Fragt die Windows-Firewall, erlaube private Netzwerke.
 3. In der App: Optionen, Code eintippen, „Koppeln“.
 
