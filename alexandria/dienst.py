@@ -4,7 +4,7 @@ import base64, hashlib, io, json, re, secrets, socket, time
 from datetime import datetime
 from pathlib import Path
 from saat.merkmale import ARTEN, GRUPPEN, WIRKUNGEN
-from . import __version__, agora, buch, empfehlung, fundus, gefuehl, katalogdienst, migration, quellen, rueckmeldung, sicherung, termine, theater
+from . import __version__, agora, buch, empfehlung, fundus, gefuehl, katalogdienst, leitung, migration, quellen, rueckmeldung, sicherung, termine, theater
 from .db import jetzt
 from .profil import eintrag_setzen, profil_laden
 from .quellen.basis import einfach
@@ -42,6 +42,7 @@ class Dienst:
         self.fund = fundus.Fundus(daten / "fundus.db")
         self.aufgabe = katalogdienst.Aufgabe(self.db, self.covers, self.fund)
         self._code, self._versuche, self.fern_port, self.app = None, 0, None, False
+        self.leitung = leitung.Leitung(self.db, lambda: self.adressen())
         sicherung.taeglich(self.db, self.sicherungen)
 
     # ---------- Start ----------

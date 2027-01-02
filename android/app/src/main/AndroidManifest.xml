@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Internet nur für freigegebene Quellen. Ohne Netz läuft alles andere weiter. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Nur um zu wissen, ob das Handy im WLAN ist. Übers Mobilfunknetz wird nie nach dem PC gesucht. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application
         android:name="com.chaquo.python.android.PyApplication"
         android:allowBackup="false"

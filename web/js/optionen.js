@@ -31,6 +31,26 @@ export async function optionen(ort) {
       s.geraete.length > 0 && h('ul', { class: 'sicherungen' }, s.geraete.map(g => h('li', {}, `${g.name}, seit ${datum(g.seit)}`, h('button', { class: 'text', onclick: versuch(async () => { await api('handy/' + g.id, 'DELETE'); hmalen(); }) }, 'Entfernen')))));
   };
   if (!fern && !zustand.start.app) hmalen();
+  const app = zustand.start.app, netz = h('div', { class: 'abgleich' });
+  const wann = s => s ? `zuletzt am ${datum(s)} um ${s.slice(11, 16)} Uhr` : 'noch nie abgeglichen';
+  const trennen = g => { const d = dialog('Verbindung trennen?', h('p', {}, 'Beide Geräte behalten ihren Stand. Zum nächsten Abgleich brauchst du einen neuen Code.'), h('div', { class: 'taten' }, h('button', { class: 'haupt', onclick: versuch(async () => { await api('abgleich/' + g.id, 'DELETE'); d.close(); nmalen(); }) }, 'Trennen'), h('button', { class: 'text', onclick: () => d.close() }, 'Abbrechen'))); };
+  const abgeglichen = async s => { await auffrischen(); await halleZuruecksetzen(); melden(s.neu ? 'Abgeglichen. Neues vom PC ist da.' : 'Abgeglichen. Beide Geräte sind auf demselben Stand.'); };
+  const nmalen = async () => {
+    const s = await api('abgleich'), g = s.geraete[0], zeigen = (...k) => netz.replaceChildren(h('div', {}, k));
+    if (!app) return zeigen(h('button', { class: 'stein', onclick: versuch(async () => {
+      const c = await api('abgleich/code', 'POST', {}), vorher = s.geraete.map(x => x.id);
+      const d = dialog('Handy-App koppeln', h('p', {}, 'Öffne Alexandria auf dem Handy, geh zu Optionen und tippe diesen Code ein:'), h('p', { class: 'code' }, c.code), h('p', { class: 'meta' }, `Gilt ${c.minuten} Minuten und nur einmal. Beide Geräte müssen im selben WLAN sein. Fragt Windows nach der Firewall, erlaube private Netzwerke.`));
+      const uhr = setInterval(async () => { if (!d.isConnected) return clearInterval(uhr); const n = await api('abgleich').catch(() => null); if (n?.geraete.some(x => !vorher.includes(x.id))) { clearInterval(uhr); d.close(); melden('Dein Handy ist gekoppelt.'); nmalen(); } }, 2000);
+    }) }, 'Handy-App koppeln'), g && h('ul', { class: 'sicherungen' }, s.geraete.map(x => h('li', {}, h('span', {}, x.name, h('span', { class: 'meta' }, wann(x.zuletzt))), h('button', { class: 'text', onclick: () => trennen(x) }, 'Entfernen')))));
+    if (g) return zeigen(h('p', {}, h('strong', {}, `Verbunden mit ${g.name}`), h('span', { class: 'meta' }, ` ${wann(g.zuletzt)}`)), s.fehler && h('p', { class: 'huerde' }, s.fehler),
+      h('div', { class: 'paare' }, h('button', { class: 'stein', onclick: async ev => { const k = ev.target; k.disabled = true; k.textContent = 'Gleiche ab …'; try { await abgeglichen(await api('abgleich', 'POST', {})); } catch (f) { melden(f.message, { fehler: true }); } nmalen(); } }, 'Jetzt abgleichen'), h('button', { class: 'text', onclick: () => trennen(g) }, 'Trennen')));
+    zeigen(h('form', { class: 'koppeln', onsubmit: async ev => {
+      ev.preventDefault(); const f = ev.target, k = f.querySelector('button'); k.disabled = true; k.textContent = 'Suche deinen PC …';
+      try { await abgeglichen(await api('abgleich/koppeln', 'POST', { code: f.code.value, adresse: f.adresse.value, name: navigator.userAgent.match(/Android[^;]*; ([^;)]+?)(?: Build|\))/)?.[1]?.slice(0, 60) || 'Handy' })); optionen(ort); } catch (e2) { melden(e2.message, { fehler: true }); k.disabled = false; k.textContent = 'Koppeln'; }
+    } }, h('label', {}, 'Code vom PC', h('input', { name: 'code', required: true, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: '24', placeholder: 'XXXX-XXXX-XXXX-XXXX' })),
+      h('details', {}, h('summary', {}, 'PC wird nicht gefunden?'), h('label', {}, 'Adresse des PCs', h('input', { name: 'adresse', autocomplete: 'off', inputmode: 'decimal', placeholder: 'zum Beispiel 192.168.1.20' })), h('p', { class: 'meta' }, 'Sie steht am PC in Windows unter Einstellungen, Netzwerk, Eigenschaften bei „IPv4-Adresse“.')), h('button', { class: 'haupt' }, 'Koppeln')));
+  };
+  if (!fern) nmalen();
   const importieren = versuch(async ev => {
     const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
     let p; try { p = JSON.parse(await f.text()); } catch { throw new Error('Die Datei ist kein lesbarer Export.'); }
@@ -44,7 +64,9 @@ export async function optionen(ort) {
     h('h2', {}, 'Online-Quellen'), h('p', {}, 'Alles aus, bis du es freigibst. Übertragen werden nur Titel, Datum oder Saison, nie dein Profil, deine Bewertungen oder dein Verlauf. Aus gesuchten Titeln lässt sich aber ablesen, was dich interessiert.'), quellen,
     h('label', { class: 'schalter' }, h('input', { type: 'checkbox', checked: e.automatisch_nachsehen, onchange: ev => setzen({ automatisch_nachsehen: ev.target.checked }) }), h('strong', {}, 'Einmal pro Woche selbst nach Neuem sehen')),
     h('div', { class: 'paare' }, h('button', { class: 'stein', onclick: () => aufgabe('ergaenzen', fortschritt, () => optionen(ort)) }, 'Cover und Angaben jetzt ergänzen')), fortschritt,
-    !fern && !zustand.start.app && [h('h2', {}, 'Android'), h('p', {}, 'Dein Handy öffnet Alexandria über das WLAN, solange sie am PC läuft. Nur gekoppelte Geräte kommen hinein. Nutze das nur im eigenen Netz, die Verbindung ist nicht verschlüsselt.'), handy],
+    !fern && app && [h('h2', {}, 'Abgleich mit dem PC'), h('p', {}, 'Verschlüsselt und nur in deinem WLAN. Alexandria gleicht beim Öffnen und nach Änderungen von selbst ab, sobald dein PC erreichbar ist. Ohne ihn läuft hier alles weiter. Zum Koppeln am PC unter Optionen „Handy-App koppeln“ wählen.'), netz],
+    !fern && !app && [h('h2', {}, 'Handy'), h('p', {}, 'PC und Handy-App halten sich gegenseitig auf dem neuesten Stand, verschlüsselt und nur in deinem WLAN. Alexandria muss dafür am PC laufen.'), netz,
+      h('details', {}, h('summary', {}, 'Ohne App: im Browser des Handys öffnen'), h('p', {}, 'Nur als Notlösung, denn diese Verbindung ist nicht verschlüsselt. Nur gekoppelte Geräte kommen hinein.'), handy)],
     h('h2', {}, 'Sicherungen'), h('p', {}, `Jeden Tag automatisch. Sie liegen in ${e.ordner}.`), h('button', { class: 'stein', onclick: versuch(async () => { await api('sicherungen', 'POST', {}); smalen(); melden('Gesichert.'); }) }, 'Jetzt sichern'), sich,
     !fern && [h('h2', {}, 'Export und Import'), h('p', {}, 'Der Export enthält alles außer dem TMDB-Schlüssel, gekoppelten Geräten und Bilddateien.'), h('div', { class: 'paare' }, h('a', { class: 'stein', href: '/api/export', download: '' }, 'Exportieren'), h('label', { class: 'stein datei' }, 'Importieren', h('input', { type: 'file', accept: '.json,application/json', onchange: importieren })))],
     h('h2', {}, 'Papierkorb'), korb,

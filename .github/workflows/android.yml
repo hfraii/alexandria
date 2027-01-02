@@ -1,9 +1,8 @@
-# Baut die App. Nur auf Knopfdruck oder bei einer Versionsmarke, damit das kostenlose Kontingent reicht.
+# Baut die App und prüft sie im Emulator. Nur auf Knopfdruck oder bei einer Versionsmarke.
+# Die fertige App kommt unsigniert heraus. Signiert wird auf dem eigenen PC, der Schlüssel kommt nie zu GitHub.
 name: Android
 on:
   workflow_dispatch:
-    inputs:
-      art: { type: choice, options: [probe, fertig], default: probe, description: "probe: bauen und im Emulator prüfen. fertig: zusätzlich dauerhaft signiert" }
   push: { tags: ["v*"] }
 permissions: { contents: read }
 concurrency: { group: android, cancel-in-progress: true }
@@ -11,7 +10,7 @@ env: { GRADLE_VERSION: "8.13", GRADLE_SUMME: 20f1b1176237254a6fc204d8434196fa11a
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - &holen
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -32,7 +31,19 @@ jobs:
           echo "$GRADLE_SUMME  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/gradle-$GRADLE_VERSION/bin" >> "$GITHUB_PATH"
-      - run: gradle -p android :app:assembleDebug --no-daemon --stacktrace
+      - name: Probefassung und fertige App bauen, dazu eine „neuere“ für die Update-Prüfung
+        run: |
+          mkdir -p ergebnis; A=android/app/build/outputs/apk
+          gradle -p android :app:assembleDebug :app:assembleRelease --no-daemon --stacktrace
+          cp "$A/debug/app-debug.apk" ergebnis/Alexandria-Probe.apk; cp "$A/release/app-release-unsigned.apk" ergebnis/Alexandria-unsigniert.apk
+          gradle -p android :app:assembleRelease -Pnummer=999999 --no-daemon; cp "$A/release/app-release-unsigned.apk" "$RUNNER_TEMP/neuer.apk"
+      - name: Signierwerkzeug gegen Googles apksigner prüfen (Wegwerfschlüssel)
+        run: |
+          W="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"; S=werkzeuge/app_signieren.py; T="$RUNNER_TEMP"
+          python $S schluessel "$T/s1"; python $S schluessel "$T/s2"
+          python $S signieren "$T/s1" ergebnis/Alexandria-unsigniert.apk "$T/alt-signiert.apk"; python $S signieren "$T/s1" "$T/neuer.apk" "$T/neu-signiert.apk"; python $S signieren "$T/s2" "$T/neuer.apk" "$T/fremd-signiert.apk"
+          for a in alt neu fremd; do "$W/apksigner" verify --verbose --print-certs "$T/$a-signiert.apk"; "$W/zipalign" -c -P 16 4 "$T/$a-signiert.apk"; done
+          test "$("$W/apksigner" verify --print-certs "$T/alt-signiert.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)" = "$(cat "$T/s1/fingerabdruck.txt")"
       - &inhalt
         name: Inhalt der App prüfen
         run: find android/app/build/outputs/apk -name '*.apk' -print0 | xargs -0 -n1 python werkzeuge/repo_pruefen.py --apk
@@ -51,41 +62,11 @@ jobs:
           sleep 10; pgrep -f "avd pruefung" > /dev/null || { echo "Der Emulator ist nicht gestartet"; false; }
           timeout 300 adb wait-for-device
           timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
-          python android/pruefen.py android/app/build/outputs/apk/debug/app-debug.apk
+          python android/pruefen.py ergebnis/Alexandria-Probe.apk "$RUNNER_TEMP/alt-signiert.apk" "$RUNNER_TEMP/neu-signiert.apk" "$RUNNER_TEMP/fremd-signiert.apk"
       - name: Ergebnis flach ablegen, damit die App-Datei sofort zu sehen ist
         if: always()
-        run: mkdir -p ergebnis && cp android/app/build/outputs/apk/debug/app-debug.apk ergebnis/Alexandria-Probe.apk || true; cp pruefergebnis/* ergebnis/ || true
+        run: cp pruefergebnis/* ergebnis/ || true
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: alexandria-probe, retention-days: 5, if-no-files-found: warn, path: ergebnis/ }
+        with: { name: alexandria, retention-days: 14, if-no-files-found: warn, path: ergebnis/ }
 
-  fertig:
-    needs: probe
-    if: github.event_name == 'push' || inputs.art == 'fertig'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - *holen
-      - *java
-      - *python
-      - *vorher
-      - *gradle
-      - name: Bauen und dauerhaft signieren
-        env:
-          SCHLUESSEL: ${{ secrets.ALEXANDRIA_SCHLUESSEL_BASE64 }}
-          ALEXANDRIA_PASSWORT: ${{ secrets.ALEXANDRIA_PASSWORT }}
-          ALEXANDRIA_ALIAS: alexandria
-          ALEXANDRIA_FINGERABDRUCK: ${{ vars.ALEXANDRIA_FINGERABDRUCK }}
-        run: |
-          test -n "$SCHLUESSEL" || { echo "Der Signaturschlüssel ist noch nicht hinterlegt, siehe docs/ANDROID.md"; exit 1; }
-          export ALEXANDRIA_SCHLUESSEL="$RUNNER_TEMP/alexandria.p12"
-          trap 'rm -f "$ALEXANDRIA_SCHLUESSEL"' EXIT
-          umask 077; printf %s "$SCHLUESSEL" | base64 -d > "$ALEXANDRIA_SCHLUESSEL"
-          gradle -p android :app:assembleRelease --no-daemon
-          APK=$(ls android/app/build/outputs/apk/release/app-release.apk)
-          IST=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
-          echo "Fingerabdruck der Signatur: $IST"
-          test "$(echo "$ALEXANDRIA_FINGERABDRUCK" | tr -d ': ' | tr A-F a-f)" = "$IST" || { echo "Falscher Schlüssel: Diese App ließe sich nicht über die alte installieren."; exit 1; }
-      - *inhalt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: alexandria, retention-days: 14, path: android/app/build/outputs/apk/release/app-release.apk }

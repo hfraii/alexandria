@@ -51,7 +51,8 @@ public class MainActivity extends Activity {
         });
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::zurueck);
         hinweis("Alexandria wird geöffnet.");
-        boolean probe = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 && getIntent().getBooleanExtra("selbsttest", false);
+        boolean pruefbar = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0, probe = pruefbar && getIntent().getBooleanExtra("selbsttest", false);
+        String auftrag = pruefbar ? getIntent().getStringExtra("auftrag") : null;
         new Thread(() -> {
             try {
                 String ordner = getFilesDir().getAbsolutePath();
@@ -60,6 +61,7 @@ public class MainActivity extends Activity {
                 if (probe && erster) melden("SELBSTTEST", kern.callAttr("selbsttest", ordner).toString());
                 JSONObject s = new JSONObject(kern.callAttr("starten", ordner).toString());
                 runOnUiThread(() -> zeigen(s, probe));
+                if (auftrag != null) melden("ABGLEICH", kern.callAttr("probe", ordner, new String(android.util.Base64.decode(auftrag, 0), "UTF-8")).toString());
             } catch (Throwable f) {
                 Log.e(TAG, "Start fehlgeschlagen", f);
                 runOnUiThread(() -> hinweis("Alexandria konnte nicht starten. Deine Daten sind unverändert.\n\n" + f.getMessage()));

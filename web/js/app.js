@@ -1,4 +1,4 @@
-import { api, auffrischen, h, melden } from './kern.js';
+import { api, auffrischen, h, melden, zustand } from './kern.js';
 import { halle, halleVerlassen } from './halle.js';
 import { bibliothek } from './bibliothek.js';
 import { werk } from './werk.js';
@@ -48,6 +48,8 @@ async function los() {
   try {
     if (k) await koppeln(k[1]);
     await auffrischen(); await zeigen(); addEventListener('hashchange', zeigen);
+    // App kommt wieder nach vorn: still abgleichen. Ohne PC passiert einfach nichts
+    if (zustand.start.app) document.addEventListener('visibilitychange', () => { if (!document.hidden) api('abgleich', 'POST', {}).then(s => s.neu && auffrischen()).catch(() => {}); });
   } catch (f) {
     document.body.dataset.seite = 'sperre';
     ort.replaceChildren(h('section', { class: 'seite' }, h('h1', {}, f.code === 401 ? 'Das Tor ist noch zu' : 'Alexandria antwortet nicht'), h('p', {}, f.code === 401 ? 'Dieses Gerät ist noch nicht gekoppelt. Öffne am PC die Optionen, schalte Android ein und scanne den Code.' : f.message), h('button', { class: 'haupt', onclick: () => location.reload() }, 'Noch einmal versuchen')));

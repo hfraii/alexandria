@@ -20,22 +20,17 @@ android {
         applicationId = "app.alexandria"
         minSdk = 24
         targetSdk = 36
-        versionCode = fassung[1].toInteger() * 10000 + fassung[2].toInteger() * 100 + fassung[3].toInteger()
+        // -Pnummer nur für die Update-Prüfung
+        versionCode = project.hasProperty("nummer") ? project.property("nummer").toInteger() : fassung[1].toInteger() * 10000 + fassung[2].toInteger() * 100 + fassung[3].toInteger()
         versionName = "${fassung[1]}.${fassung[2]}.${fassung[3]}"
         ndk { abiFilters "arm64-v8a", "x86_64" }
-    }
-    signingConfigs {
-        dauerhaft {
-            def datei = System.getenv("ALEXANDRIA_SCHLUESSEL")
-            if (datei) { storeFile = file(datei); storeType = "PKCS12"; storePassword = System.getenv("ALEXANDRIA_PASSWORT"); keyAlias = System.getenv("ALEXANDRIA_ALIAS"); keyPassword = System.getenv("ALEXANDRIA_PASSWORT") }
-        }
     }
     buildTypes {
         debug { applicationIdSuffix = ".probe"; resValue "string", "app_name", "Alexandria Probe" }
         release {
             resValue "string", "app_name", "Alexandria"
-            // Ohne Schlüssel entsteht eine unsignierte Datei. Nie still mit einem Probeschlüssel signieren.
-            signingConfig = System.getenv("ALEXANDRIA_SCHLUESSEL") ? signingConfigs.dauerhaft : null
+            // Immer unsigniert. Signiert wird auf dem eigenen PC mit werkzeuge/app_signieren.py, der Schlüssel kommt nie hierher.
+            signingConfig = null
         }
     }
     buildFeatures { resValues = true }

@@ -5,7 +5,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from . import sicherung, termine
+from . import leitung, sicherung, termine
 from .dienst import Dienst
 from .quellen.basis import QuelleFehler
 from .rueckmeldung import zuruecknehmen
@@ -58,6 +58,11 @@ WEGE = [
     ("POST", r"sicherungen/([\w.-]+)/zurueck", lambda d, t, k, s: {"vorher": sicherung.zurueck(d.db, d.sicherungen, t[0], bool(k.get("ueberall")))}, True),
     ("GET", r"export", lambda d, t, k, s: sicherung.exportieren(d.db), True),
     ("POST", r"import", lambda d, t, k, s: sicherung.importieren(d.db, k, d.sicherungen), True),
+    ("GET", r"abgleich", lambda d, t, k, s: d.leitung.stand(), True),
+    ("POST", r"abgleich", lambda d, t, k, s: d.leitung.abgleichen(), True),
+    ("POST", r"abgleich/code", lambda d, t, k, s: d.leitung.neuer_code(s.verbund.port + leitung.ABSTAND), True),
+    ("POST", r"abgleich/koppeln", lambda d, t, k, s: d.leitung.koppeln(k.get("code"), k.get("adresse"), k.get("name")), True),
+    ("DELETE", r"abgleich/(k[0-9a-f]{16})", lambda d, t, k, s: d.leitung.trennen(t[0]), True),
     ("GET", r"handy", lambda d, t, k, s: d.handy(), True),
     ("POST", r"handy", lambda d, t, k, s: s.verbund.fern_schalten(bool(k.get("an"))), True),
     ("POST", r"handy/code", lambda d, t, k, s: d.koppel_code(k.get("adresse")), True),
@@ -117,6 +122,7 @@ class Anfrage(BaseHTTPRequestHandler):
                 if m == methode and t:
                     if nur_pc and self.server.fern: return self.fehler(403, "Das geht nur direkt am PC.")
                     r = f(d, t.groups(), self.koerper() if methode in ("POST", "PATCH") else {}, self.server)
+                    if d.app and methode != "GET" and not pfad.startswith(("/api/abgleich", "/api/empfehlen")): d.leitung.anstossen()
                     zusatz = {"Content_Disposition": f'attachment; filename="Alexandria-Export-{r["erstellt"][:10]}.json"'} if pfad == "/api/export" else {}
                     return self.antwort(200, r, **zusatz)
             self.fehler(404, "Nicht gefunden")
@@ -161,7 +167,10 @@ class Verbund:
         self.dienst, self.port, self.fern = dienst, port, None
         self.pc = Server(("127.0.0.1", port), dienst, self, geheimnis=geheimnis)
         if geheimnis: dienst.app = True
-        elif dienst.db.hole("handy_zugriff"):
+        elif dienst.leitung.kopplungen():
+            try: dienst.leitung.oeffnen(port + leitung.ABSTAND)
+            except ValueError as f: print("Der Abgleich mit dem Handy konnte nicht starten:", f)
+        if not geheimnis and dienst.db.hole("handy_zugriff"):
             try: self.fern_schalten(True)
             except ValueError as f: print("Handy-Zugriff konnte nicht starten:", f)
 
@@ -180,4 +189,4 @@ class Verbund:
         try: self.pc.serve_forever()
         finally:
             if self.fern: self.fern.shutdown()
-            self.pc.server_close(); self.dienst.schliessen()
+            self.dienst.leitung.schliessen(); self.pc.server_close(); self.dienst.schliessen()

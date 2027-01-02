@@ -108,7 +108,7 @@ TABELLEN_V2 = [*TABELLEN_V1, "aenderung", "gleich"]
 TABELLEN = [*TABELLEN_V2, "termin"]
 TABELLEN_JE = {1: TABELLEN_V1, 2: TABELLEN_V2, 3: TABELLEN}
 # Nie im Export, nie im Abgleich: Zugangsdaten und alles, was genau dieses Gerät beschreibt
-GEHEIM = {"tmdb_schluessel"}
+GEHEIM = {"tmdb_schluessel", "kopplungen"}
 GERAETEEIGEN = GEHEIM | {"geraet_id", "uhr", "uhr_warnung", "nachgesehen", "handy_zugriff", "quellen_erlaubt", "automatisch_nachsehen", "bewegung"}
 
 VORGABEN = {
